@@ -1,1 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
+
+:root {
+    [data-theme="default"] {
+        --uh-blue: #457bbe;
+        --uh-purple: #4c477b;
+        --uh-green: #1ea7af;
+    }
+}
