@@ -14,6 +14,10 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
+## Images
+
+Store shared images in `src/assets/images/`. Reference the logo in templates with `<img src="assets/images/logo.jpg" alt="Encrypted Wearable Medication Record logo">`.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
