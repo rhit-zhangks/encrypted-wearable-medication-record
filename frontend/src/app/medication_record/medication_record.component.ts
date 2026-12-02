@@ -1,15 +1,39 @@
-import { Component } from "@angular/core";
+
+import { Component, inject, ChangeDetectorRef } from "@angular/core";
 import { DatePipe } from "@angular/common";
+import { HttpClient } from "@angular/common/http";
+import { ActivatedRoute } from "@angular/router";
+
+interface Patient {
+    patient_id: number;
+    full_name: string;
+}
+
+interface Prescription {
+    prescription_id: number;
+    prescription_name: string;
+    common_name: string;
+    usage: string;
+    prescribing_doctor: string;
+    prescription_date: string;
+    dosage_amount: number;
+    dosage_unit: string;
+    frequency: string;
+    last_verifier: string;
+    verification_date: string;
+}
 
 interface MedicationRecord {
     id: number;
     doctor: string;
-    prescribedOn: Date;
+    prescribedOn: string;
     name: string;
+    common_name: string;
+    usage: string;
     dosage: string;
     frequency: string;
     verifier: string;
-    verifiedOn: Date;
+    verifiedOn: string;
 }
 
 @Component({
@@ -17,11 +41,17 @@ interface MedicationRecord {
     standalone: true,
     imports: [DatePipe],
     template: `
+        <h2>{{ patient?.full_name || 'Medication Record' }}</h2>
+
+        <p>{{ statusMessage }}</p>
+
         <table>
             <thead>
                 <tr>
                     <th>Doctor</th>
                     <th>Name</th>
+                    <th>Common Name</th>
+                    <th>Usage</th>
                     <th>Dosage / Frequency</th>
                     <th>Last verified by</th>
                 </tr>
@@ -34,6 +64,8 @@ interface MedicationRecord {
                             <small>{{ record.prescribedOn | date: 'mediumDate' }}</small>
                         </td>
                         <td>{{ record.name }}</td>
+                        <td>{{ record.common_name }}</td>
+                        <td>{{ record.usage }}</td>
                         <td>
                             <span class="dose">
                                 <span>{{ record.dosage }}</span>
@@ -84,66 +116,70 @@ interface MedicationRecord {
     `
 })
 export class MedicationRecordsComponent {
-    medicationRecords: MedicationRecord[] = [
-        {
-            id: 1,
-            doctor: 'Dr. Smith',
-            prescribedOn: new Date('2026-03-14'),
-            name: 'Amoxicillin',
-            dosage: '500mg',
-            frequency: '3x daily',
-            verifier: 'J. Rivera',
-            verifiedOn: new Date('2026-10-01'),
-        },
-        {
-            id: 2,
-            doctor: 'Dr. Patel',
-            prescribedOn: new Date('2026-05-02'),
-            name: 'Lisinopril',
-            dosage: '10mg',
-            frequency: '1x daily',
-            verifier: 'M. Chen',
-            verifiedOn: new Date('2026-09-18'),
-        },
-        {
-            id: 3,
-            doctor: 'Dr. Nguyen',
-            prescribedOn: new Date('2026-06-21'),
-            name: 'Metformin',
-            dosage: '850mg',
-            frequency: '2x daily',
-            verifier: 'J. Rivera',
-            verifiedOn: new Date('2026-10-12'),
-        },
-        {
-            id: 4,
-            doctor: 'Dr. Smith',
-            prescribedOn: new Date('2026-08-09'),
-            name: 'Ibuprofen',
-            dosage: '400mg',
-            frequency: 'As needed',
-            verifier: 'A. Okafor',
-            verifiedOn: new Date('2026-10-25'),
-        },
-        {
-            id: 5,
-            doctor: 'Dr. Alvarez',
-            prescribedOn: new Date('2026-09-30'),
-            name: 'Atorvastatin',
-            dosage: '20mg',
-            frequency: '1x nightly',
-            verifier: 'M. Chen',
-            verifiedOn: new Date('2026-10-28'),
-        },
-        {
-            id: 6,
-            doctor: 'Dr. Patel',
-            prescribedOn: new Date('2026-10-03'),
-            name: 'Acetaminophen',
-            dosage: '1000mg',
-            frequency: '3x daily',
-            verifier: 'A. Okafor',
-            verifiedOn: new Date('2026-10-27'),
-        },
-    ];
+    private http = inject(HttpClient);
+    private route = inject(ActivatedRoute);
+    private cdr = inject(ChangeDetectorRef);
+
+    patient: Patient | null = null;
+    medicationRecords: MedicationRecord[] = [];
+    statusMessage = 'Loading medication record...';
+
+    constructor() {
+        this.route.paramMap.subscribe(params => {
+            const patientId = params.get('patientId');
+
+            if (!patientId) {
+                this.statusMessage =
+                    'No patient ID provided. Demo mode is not loaded here.';
+                return;
+            }
+
+            this.loadPatient(Number(patientId));
+        });
+    }
+
+    loadPatient(patientId: number) {
+        this.http.get<Patient>(
+            `http://localhost:3000/api/patients/${patientId}`
+        ).subscribe({
+            next: patient => {
+                this.patient = patient;
+                this.cdr.markForCheck();
+            },
+            error: error => {
+                console.error('Could not load patient:', error);
+                this.statusMessage = 'Could not load patient information.';
+                this.cdr.markForCheck();
+            }
+        });
+
+        this.http.get<Prescription[]>(
+            `http://localhost:3000/api/patients/${patientId}/prescriptions`
+        ).subscribe({
+            next: prescriptions => {
+                this.medicationRecords = prescriptions.map(p => ({
+                    id: p.prescription_id,
+                    doctor: p.prescribing_doctor,
+                    prescribedOn: p.prescription_date,
+                    name: p.prescription_name,
+                    common_name: p.common_name,
+                    usage: p.usage,
+                    dosage: `${p.dosage_amount}${p.dosage_unit}`,
+                    frequency: p.frequency,
+                    verifier: p.last_verifier,
+                    verifiedOn: p.verification_date
+                }));
+                this.statusMessage = this.medicationRecords.length
+                    ? ''
+                    : 'No prescriptions found for this patient.';
+
+                this.cdr.markForCheck();
+            },
+            error: error => {
+                console.error('Could not load prescriptions:', error);
+                this.statusMessage = 'Could not load prescriptions.';
+                this.cdr.markForCheck();
+            }
+        });
+    }
 }

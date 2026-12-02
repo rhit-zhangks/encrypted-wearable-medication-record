@@ -1,8 +1,7 @@
-import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { RouterLink } from "@angular/router";
-import { HttpClient } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { Router } from '@angular/router';
+
+import { Component, ChangeDetectionStrategy, inject } from "@angular/core";
+import { RouterLink, Router } from "@angular/router";
+import { HttpClient } from "@angular/common/http";
 
 @Component({
     selector: 'app-login',
@@ -61,16 +60,35 @@ export class LoginComponent {
     private http = inject(HttpClient);
     private router = inject(Router);
 
+    loginMessage = '';
+
     handleLogin(user: string, pass: string) {
-        this.http.post('http://localhost:3000/api/login', { username: user, password: pass })
-            .subscribe({
-                next: (response) => {
-                    console.log("Login successful", response);
-                    this.router.navigate(['/medication_record']);
-                },
-                error: (error) => {
-                    console.error("Login failed", error);
+        this.loginMessage = '';
+
+        this.http.post<{ success: boolean; message: string; patientId: number }>(
+            'http://localhost:3000/api/login',
+            {
+                username: user,
+                password: pass
+            }
+        ).subscribe({
+            next: (response) => {
+                if (response.success) {
+                    this.loginMessage = 'Login successful!';
+                    this.router.navigate(['/medication_record', response.patientId]);
+                } else {
+                    this.loginMessage = response.message;
                 }
-            });
+            },
+            error: (error) => {
+                if (error.status === 401) {
+                    this.loginMessage = 'Invalid username or password.';
+                } else {
+                    this.loginMessage = 'Could not connect to the backend.';
+                }
+
+                console.error("Login failed", error);
+            }
+        });
     }
 }
