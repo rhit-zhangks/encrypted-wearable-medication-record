@@ -1,1 +1,36 @@
 /* You can add global styles to this file, and also import other style files */
+
+:root {
+    font-family: Arial, sans-serif;
+    --uh-blue: #457bbe;
+    --uh-purple: #4c477b;
+    --uh-green: #1ea7af;
+}
+
+.page {
+    padding: 0 1rem 3rem;
+    text-align: center;
+}
+
+.page h2,
+.page h3 {
+    margin: 0 0 1.5rem;
+    font-size: 1.5rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.brand-button {
+    background: var(--uh-purple);
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 0.75rem 1.25rem;
+    font: inherit;
+    cursor: pointer;
+}

@@ -4,9 +4,13 @@ import { Router, RouterLink } from "@angular/router";
 @Component({
     selector: 'app-home',
     template: `
-        <h2>hwmr homepage</h2>
-        <button routerLink="/login">log in here!</button>
-        <button routerLink="/medication_record">see meds</button>
+        <div class="page">
+            <h2>Welcome</h2>
+            <div class="actions">
+                <button class="brand-button" routerLink="/login">Log in</button>
+                <button class="brand-button" routerLink="/medication_record">View medications</button>
+            </div>
+        </div>
     `,
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink]
