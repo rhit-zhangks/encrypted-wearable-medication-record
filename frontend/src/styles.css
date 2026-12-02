@@ -1,9 +1,18 @@
 /* You can add global styles to this file, and also import other style files */
 
 :root {
-    [data-theme="default"] {
-        --uh-blue: #457bbe;
-        --uh-purple: #4c477b;
-        --uh-green: #1ea7af;
-    }
+    --uh-blue: #457bbe;
+    --uh-purple: #4c477b;
+    --uh-green: #1ea7af;
+}
+
+.page {
+    text-align: center;
+}
+
+.brand-button {
+    background: var(--uh-purple);
+    color: white;
+    border: 0;
+    padding: 0.5rem 1rem;
 }

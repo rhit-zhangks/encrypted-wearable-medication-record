@@ -7,11 +7,13 @@ import { Router } from '@angular/router';
 @Component({
     selector: 'app-login',
     template: `
-        <button routerLink="">back to home</button>
-        <h3>this is the login page!</h3>
-        <input #username type="text" placeholder="username"/>
-        <input #password type="password" placeholder="password"/>
-        <button (click)="handleLogin(username.value, password.value)">useless login button</button>
+        <div class="page">
+            <button class="brand-button" routerLink="">back to home</button>
+            <h3>this is the login page!</h3>
+            <input #username type="text" placeholder="username"/>
+            <input #password type="password" placeholder="password"/>
+            <button class="brand-button" (click)="handleLogin(username.value, password.value)">useless login button</button>
+        </div>
     `,
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink]
