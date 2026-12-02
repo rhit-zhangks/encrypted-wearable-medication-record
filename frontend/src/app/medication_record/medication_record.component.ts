@@ -42,9 +42,7 @@ interface MedicationRecord {
     imports: [DatePipe],
     template: `
         <h2>{{ patient?.full_name || 'Medication Record' }}</h2>
-
         <p>{{ statusMessage }}</p>
-
         <table>
             <thead>
                 <tr>
@@ -119,25 +117,20 @@ export class MedicationRecordsComponent {
     private http = inject(HttpClient);
     private route = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
-
     patient: Patient | null = null;
     medicationRecords: MedicationRecord[] = [];
     statusMessage = 'Loading medication record...';
-
     constructor() {
         this.route.paramMap.subscribe(params => {
             const patientId = params.get('patientId');
-
             if (!patientId) {
                 this.statusMessage =
                     'No patient ID provided. Demo mode is not loaded here.';
                 return;
             }
-
             this.loadPatient(Number(patientId));
         });
     }
-
     loadPatient(patientId: number) {
         this.http.get<Patient>(
             `http://localhost:3000/api/patients/${patientId}`
@@ -152,7 +145,6 @@ export class MedicationRecordsComponent {
                 this.cdr.markForCheck();
             }
         });
-
         this.http.get<Prescription[]>(
             `http://localhost:3000/api/patients/${patientId}/prescriptions`
         ).subscribe({

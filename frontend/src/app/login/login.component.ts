@@ -30,7 +30,6 @@ import { HttpClient } from "@angular/common/http";
             max-width: 360px;
             margin: 0 auto;
         }
-
         .field {
             display: flex;
             flex-direction: column;
@@ -38,7 +37,6 @@ import { HttpClient } from "@angular/common/http";
             margin-bottom: 1.25rem;
             text-align: left;
         }
-
         input {
             box-sizing: border-box;
             width: 100%;
@@ -47,7 +45,6 @@ import { HttpClient } from "@angular/common/http";
             padding: 0.75rem;
             font: inherit;
         }
-
         input:focus-visible {
             outline: 2px solid var(--uh-blue);
             outline-offset: 2px;
@@ -59,12 +56,9 @@ import { HttpClient } from "@angular/common/http";
 export class LoginComponent {
     private http = inject(HttpClient);
     private router = inject(Router);
-
     loginMessage = '';
-
     handleLogin(user: string, pass: string) {
         this.loginMessage = '';
-
         this.http.post<{ success: boolean; message: string; patientId: number }>(
             'http://localhost:3000/api/login',
             {
@@ -86,7 +80,6 @@ export class LoginComponent {
                 } else {
                     this.loginMessage = 'Could not connect to the backend.';
                 }
-
                 console.error("Login failed", error);
             }
         });
