@@ -47,5 +47,14 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
         return rows[0] || null;
     }
+
+    async getUsernameByUserId(userId) {
+    const [rows] = await this.pool.execute(
+        'SELECT username FROM users WHERE user_id = ?',
+        [userId]
+    );
+
+    return rows[0]?.username ?? null;
+}
 }
 module.exports = MySQLDatabaseAdapter;

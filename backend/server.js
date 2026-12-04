@@ -98,6 +98,7 @@ app.get('/api/patients/:patientId/prescriptions', async (req, res) => {
     }
 });
 
+app.
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
