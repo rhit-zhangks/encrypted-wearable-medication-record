@@ -22,8 +22,8 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
     async getPatient(patientId) {
         const [rows] = await this.pool.execute(
             `SELECT patient_id, full_name
-             FROM patients
-             WHERE patient_id = ?`,
+            FROM patients
+            WHERE patient_id = ?`,
             [patientId]
         );
         return rows[0] || null;
@@ -32,8 +32,8 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
     async getPrescriptions(patientId) {
         const [rows] = await this.pool.execute(
             `SELECT *
-             FROM prescriptions
-             WHERE patient_id = ?`,
+            FROM prescriptions
+            WHERE patient_id = ?`,
             [patientId]
         );
         return rows;
