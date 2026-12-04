@@ -30,11 +30,11 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
     }
 
     async getPrescriptions(patientId) {
-        const [rows] = await this.pool.execute(
+        const [resultSets] = await this.pool.execute(
             'CALL list_prescriptions(?)',
             [patientId]
         );
-        return rows;
+        return resultSets[0];
     }
 
     async getUserLogin(username) {
