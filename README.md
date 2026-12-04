@@ -9,7 +9,7 @@ This is a senior capstone project!
 
 ## running the backend
 - `cd backend` then `npm i` to install packages
-Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/)
+Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/), or [here](https://dev.mysql.com/downloads/mysql/8.0.html) for macs
 - When running the installation, once you are prompted to choose a password, choose something that you'll remember(this will be the root user). Don't worry about creating an account.
 - Use defaults for everything
 - Once completed, launch the MySQL workbench
