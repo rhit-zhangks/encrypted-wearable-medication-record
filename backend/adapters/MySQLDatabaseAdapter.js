@@ -31,9 +31,7 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
     async getPrescriptions(patientId) {
         const [rows] = await this.pool.execute(
-            `SELECT *
-            FROM prescriptions
-            WHERE patient_id = ?`,
+            'CALL list_prescriptions(?)',
             [patientId]
         );
         return rows;
