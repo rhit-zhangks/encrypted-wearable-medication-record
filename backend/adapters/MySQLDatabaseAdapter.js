@@ -75,5 +75,27 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
         return resultSets[0][0].prescription_id;
     }
+
+    async updatePrescription(patientId, prescriptionId, changes, verifierUsername) {
+        const [resultSets] = await this.pool.execute(
+            'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                patientId,
+                prescriptionId,
+                changes.prescription_name ?? null,
+                Object.hasOwn(changes, 'common_name'),
+                changes.common_name ?? null,
+                changes.usage ?? null,
+                changes.prescribing_doctor ?? null,
+                changes.prescription_date ?? null,
+                changes.dosage_amount ?? null,
+                changes.dosage_unit ?? null,
+                changes.frequency ?? null,
+                verifierUsername
+            ]
+        );
+
+        return resultSets[0][0]?.prescription_id ?? null;
+    }
 }
 module.exports = MySQLDatabaseAdapter;
