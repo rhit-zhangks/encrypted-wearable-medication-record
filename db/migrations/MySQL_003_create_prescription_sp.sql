@@ -12,8 +12,7 @@ CREATE PROCEDURE create_prescription(
     IN p_dosage_amount DECIMAL(10, 2),
     IN p_dosage_unit VARCHAR(50),
     IN p_frequency VARCHAR(255),
-    IN p_last_verifier VARCHAR(255),
-    IN p_verification_date DATE
+    IN p_last_verifier VARCHAR(255)
 )
 BEGIN
     INSERT INTO prescriptions (
