@@ -20,6 +20,10 @@ class DatabaseAdapter {
         throw new Error("updatePrescription() not implemented");
     }
 
+    async deletePrescription(patientId, prescriptionId) {
+        throw new Error("deletePrescription() not implemented");
+    }
+
     async getUserLogin(username){
         throw new Error("getUserLogin() not implemented");
     }

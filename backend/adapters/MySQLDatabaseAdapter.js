@@ -97,5 +97,14 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
         return resultSets[0][0]?.prescription_id ?? null;
     }
+
+    async deletePrescription(patientId, prescriptionId) {
+        const [resultSets] = await this.pool.execute(
+            'CALL delete_prescription(?, ?)',
+            [patientId, prescriptionId]
+        );
+
+        return resultSets[0][0].deleted_count > 0;
+    }
 }
 module.exports = MySQLDatabaseAdapter;

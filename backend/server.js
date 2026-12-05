@@ -189,6 +189,38 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, 
     }
 });
 
+app.delete('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
+    const { patientId, prescriptionId } = req.params;
+    const { userId } = req.body ?? {};
+    const ids = [patientId, prescriptionId, userId];
+
+    if (!Number.isInteger(userId) ||
+        !ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647)) {
+        return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
+    }
+
+    try {
+        const username = await db.getUsernameByUserId(userId, Number(patientId));
+        if (username === null) {
+            return res.status(404).json({ message: 'User not found for this patient.' });
+        }
+
+        const deleted = await db.deletePrescription(Number(patientId), Number(prescriptionId));
+        if (!deleted) {
+            return res.status(404).json({ message: 'Prescription not found for this patient.' });
+        }
+
+        return res.status(204).end();
+    } catch (error) {
+        console.error('Could not delete prescription:', error.code);
+        return res.status(500).json({ message: 'Could not delete prescription.' });
+    }
+});
+
+function isMissingOrBlank(value) {
+    return value == null || (typeof value === 'string' && value.trim() === '');
+}
+
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
