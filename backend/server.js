@@ -100,18 +100,20 @@ app.get('/api/patients/:patientId/prescriptions', async (req, res) => {
 });
 
 app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
-    const patientIdText = req.params.patientId;
+    const { patientId: patientIdText } = req.params;
     const patientId = Number(patientIdText);
-
-    if (!/^[1-9]\d*$/.test(patientIdText) || patientId > 2147483647) {
-        return res.status(400).json({
-            message: 'patientId must be a positive MySQL INT.'
-        });
-    }
 
     const body = req.body;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return res.status(400).json({ message: 'Request body must be a JSON object.' });
+    }
+
+    const { userId } = body;
+    const ids = [patientIdText, userId];
+
+    if (!Number.isInteger(userId) ||
+        !ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647)) {
+        return res.status(400).json({ message: 'Provide valid patientId and userId values.' });
     }
 
     const requiredFields = [
@@ -131,11 +133,6 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
             message: 'Fill in the required fields.',
             missingFields
         });
-    }
-
-    const userId = body.userId;
-    if (!Number.isInteger(userId) || userId < 1 || userId > 2147483647) {
-        return res.status(400).json({ message: 'userId must be a positive MySQL INT.' });
     }
 
     try {
