@@ -109,10 +109,8 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
     }
 
     const { userId } = body;
-    const ids = [patientIdText, userId];
 
-    if (!Number.isInteger(userId) ||
-        !ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647)) {
+    if (!hasValidPrescriptionIds(userId, patientIdText)) {
         return res.status(400).json({ message: 'Provide valid patientId and userId values.' });
     }
 
@@ -152,10 +150,8 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
 app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
     const { patientId, prescriptionId } = req.params;
     const { userId, ...changes } = req.body ?? {};
-    const ids = [patientId, prescriptionId, userId];
 
-    if (!Number.isInteger(userId) ||
-        !ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647)) {
+    if (!hasValidPrescriptionIds(userId, patientId, prescriptionId)) {
         return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
     }
 
@@ -189,10 +185,8 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, 
 app.delete('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
     const { patientId, prescriptionId } = req.params;
     const { userId } = req.body ?? {};
-    const ids = [patientId, prescriptionId, userId];
 
-    if (!Number.isInteger(userId) ||
-        !ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647)) {
+    if (!hasValidPrescriptionIds(userId, patientId, prescriptionId)) {
         return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
     }
 
@@ -213,6 +207,12 @@ app.delete('/api/patients/:patientId/prescriptions/:prescriptionId', async (req,
         return res.status(500).json({ message: 'Could not delete prescription.' });
     }
 });
+
+function hasValidPrescriptionIds(userId, ...routeIds) {
+    const ids = [userId, ...routeIds];
+    return Number.isInteger(userId) &&
+        ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647);
+}
 
 function isMissingOrBlank(value) {
     return value == null || (typeof value === 'string' && value.trim() === '');
