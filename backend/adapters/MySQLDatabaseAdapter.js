@@ -22,21 +22,19 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
     async getPatient(patientId) {
         const [rows] = await this.pool.execute(
             `SELECT patient_id, full_name
-             FROM patients
-             WHERE patient_id = ?`,
+            FROM patients
+            WHERE patient_id = ?`,
             [patientId]
         );
         return rows[0] || null;
     }
 
     async getPrescriptions(patientId) {
-        const [rows] = await this.pool.execute(
-            `SELECT *
-             FROM prescriptions
-             WHERE patient_id = ?`,
+        const [resultSets] = await this.pool.execute(
+            'CALL list_prescriptions(?)',
             [patientId]
         );
-        return rows;
+        return resultSets[0];
     }
 
     async getUserLogin(username) {
@@ -48,6 +46,64 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
         );
 
         return rows[0] || null;
+    }
+
+    async getUsernameByUserId(userId, patientId) {
+        const [rows] = await this.pool.execute(
+            'SELECT username FROM users WHERE user_id = ? AND patient_id = ?',
+            [userId, patientId]
+        );
+        return rows[0]?.username ?? null;
+    }
+
+    async createPrescription(patientId, prescription, verifierUsername) {
+        const [resultSets] = await this.pool.execute(
+            'CALL create_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                patientId,
+                prescription.prescription_name,
+                prescription.common_name ?? null,
+                prescription.usage,
+                prescription.prescribing_doctor,
+                prescription.prescription_date,
+                prescription.dosage_amount,
+                prescription.dosage_unit,
+                prescription.frequency,
+                verifierUsername
+            ]
+        );
+
+        return resultSets[0][0].prescription_id;
+    }
+
+    async updatePrescription(patientId, prescriptionId, changes) {
+        const [resultSets] = await this.pool.execute(
+            'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                patientId,
+                prescriptionId,
+                changes.prescription_name ?? null,
+                Object.hasOwn(changes, 'common_name'),
+                changes.common_name ?? null,
+                changes.usage ?? null,
+                changes.prescribing_doctor ?? null,
+                changes.prescription_date ?? null,
+                changes.dosage_amount ?? null,
+                changes.dosage_unit ?? null,
+                changes.frequency ?? null
+            ]
+        );
+
+        return resultSets[0][0]?.prescription_id ?? null;
+    }
+
+    async deletePrescription(patientId, prescriptionId) {
+        const [resultSets] = await this.pool.execute(
+            'CALL delete_prescription(?, ?)',
+            [patientId, prescriptionId]
+        );
+
+        return resultSets[0][0].deleted_count > 0;
     }
 }
 module.exports = MySQLDatabaseAdapter;

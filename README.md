@@ -9,12 +9,13 @@ This is a senior capstone project!
 
 ## running the backend
 - `cd backend` then `npm i` to install packages
-Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/)
+Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/), or [here](https://dev.mysql.com/downloads/mysql/8.0.html) for macs
 - When running the installation, once you are prompted to choose a password, choose something that you'll remember(this will be the root user). Don't worry about creating an account.
 - Use defaults for everything
 - Once completed, launch the MySQL workbench
 - `database -> connect to database`. Use local instance for `stored connection`
 - enter password from before on next page
 - copy and paste most of `MySQL_initial.sql` into the opened query panel, and after modifying what you need to, hit the lightning bolt symbol
-- Data can be added via SPROCs(soon) or manually.
+- run each of the `MySQL_XXX...` migration scripts you have not run before into the query panel in order
+- to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
 - run `node server.js` to host the backend server. Make sure to do this before any testing with the backend-frontend connection.
