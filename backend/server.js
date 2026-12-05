@@ -165,12 +165,12 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, 
     }
 
     try {
-        const verifierUsername = await db.getUsernameByUserId(userId, Number(patientId));
-        if (verifierUsername === null) {
+        const username = await db.getUsernameByUserId(userId, Number(patientId));
+        if (username === null) {
             return res.status(404).json({ message: 'User not found for this patient.' });
         }
 
-        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes, verifierUsername);
+        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes);
         if (updatedId === null) {
             return res.status(404).json({ message: 'Prescription not found for this patient.' });
         }
