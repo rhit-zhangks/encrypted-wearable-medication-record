@@ -124,10 +124,7 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
         'frequency'
     ];
 
-    const missingFields = requiredFields.filter((field) => {
-        const value = body[field];
-        return value == null || (typeof value === 'string' && value.trim() === '');
-    });
+    const missingFields = requiredFields.filter((field) => isMissingOrBlank(body[field]));
 
     if (missingFields.length > 0) {
         return res.status(400).json({
@@ -152,6 +149,43 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
     } catch (error) {
         console.error('Could not create prescription:', error.code);
         return res.status(500).json({ message: 'Could not create prescription.' });
+    }
+});
+
+app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
+    const { patientId, prescriptionId } = req.params;
+    const { userId, ...changes } = req.body ?? {};
+    const ids = [patientId, prescriptionId, userId];
+
+    if (!Number.isInteger(userId) ||
+        !ids.every((id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647)) {
+        return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
+    }
+
+    const editableFields = [
+        'prescription_name', 'common_name', 'usage', 'prescribing_doctor',
+        'prescription_date', 'dosage_amount', 'dosage_unit', 'frequency'
+    ];
+    const fields = Object.keys(changes);
+    if (!fields.length || fields.some((field) => !editableFields.includes(field))) {
+        return res.status(400).json({ message: 'Send one or more editable prescription fields.' });
+    }
+
+    try {
+        const verifierUsername = await db.getUsernameByUserId(userId, Number(patientId));
+        if (verifierUsername === null) {
+            return res.status(404).json({ message: 'User not found for this patient.' });
+        }
+
+        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes, verifierUsername);
+        if (updatedId === null) {
+            return res.status(404).json({ message: 'Prescription not found for this patient.' });
+        }
+
+        return res.json({ prescription_id: updatedId });
+    } catch (error) {
+        console.error('Could not update prescription:', error.code);
+        return res.status(500).json({ message: 'Could not update prescription.' });
     }
 });
 
