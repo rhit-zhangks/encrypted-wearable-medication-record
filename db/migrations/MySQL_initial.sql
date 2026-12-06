@@ -3,7 +3,10 @@ CREATE DATABASE IF NOT EXISTS medication_record;
 CREATE USER 'medication_app'@'localhost'
 IDENTIFIED BY 'applicationPass'; -- MAKE THIS AGREE WITH WHAT EXISTS IN YOUR .env FILE. 
 
---.env FILE SHOULD CONTAIN:
+CREATE USER IF NOT EXISTS 'medication_app'@'localhost'
+IDENTIFIED BY 'applicationPass';
+
+-- .env FILE SHOULD CONTAIN:
 -- DB_HOST=localhost
 -- DB_PORT=3306
 -- DB_USER=medication_app
@@ -51,3 +54,18 @@ CREATE TABLE users (
 
 CREATE INDEX idx_prescriptions_patient
 ON prescriptions(patient_id);
+
+CREATE INDEX idx_prescriptions_patient
+ON prescriptions(patient_id);
+
+INSERT INTO patients (full_name)
+VALUES('Bryce Stelle');
+
+SET @pid = LAST_INSERT_ID();
+
+INSERT INTO users(patient_id, username, password)
+VALUES(@pid, 'stelleba', 'testpassword');
+
+SET @pid = (SELECT patient_id FROM patients WHERE full_name = 'Bryce Stelle' LIMIT 1);
+INSERT INTO prescriptions(patient_id, prescription_name, common_name, `usage`, prescribing_doctor, prescription_date, dosage_amount, dosage_unit, frequency, last_verifier, verification_date)
+VALUES(@pid, 'Other fruit snaxx', 'The good stuff', 'Eat as many as possible until you need to call poison control.', 'Dr. Snack', '3000-01-15', 500, 'mg', 'Three times daily', 'Nurse Johnson', '2023-01-16');

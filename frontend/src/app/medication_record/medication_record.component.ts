@@ -1,6 +1,5 @@
-
-import { Component, inject, ChangeDetectorRef } from "@angular/core";
-import { DatePipe } from "@angular/common";
+import { Component, inject, ChangeDetectorRef, ElementRef, LOCALE_ID } from "@angular/core";
+import { DatePipe, formatDate } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute } from "@angular/router";
 
@@ -58,27 +57,100 @@ interface MedicationRecord {
                 @for (record of medicationRecords; track record.id) {
                     <tr>
                         <td>
-                            {{ record.doctor }}
-                            <small>{{ record.prescribedOn | date: 'mediumDate' }}</small>
+                            <div class="cell-content">
+                                <div id="doctor-info">
+                                    <input placeholder="[doctor]" [value]="record.doctor" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event)">
+                                    <small>
+                                        <input placeholder="[prescribed on]" [value]="record.prescribedOn | date: 'mediumDate'" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
+                                    </small>
+                                </div>
+                                @if (showCRUD) {
+                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
+                                }
+                            </div>
                         </td>
-                        <td>{{ record.name }}</td>
-                        <td>{{ record.common_name }}</td>
-                        <td>{{ record.usage }}</td>
+                        <td>
+                            <div class="cell-content">
+                                <input placeholder="[name]" [value]="record.name" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
+                                @if (showCRUD) {
+                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-content">
+                                <input placeholder="[common name]" [value]="record.common_name" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
+                                @if (showCRUD) {
+                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-content">
+                                <input placeholder="[usage]" [value]="record.usage" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
+                                @if (showCRUD) {
+                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-content">
+                                <span class="dose">
+                                    <span><textarea rows="1" placeholder="[dosage]" [value]="record.dosage" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)"></textarea></span>
+                                    <span class="slash">/</span>
+                                    <span><textarea rows="1" placeholder="[frequency]" [value]="record.frequency" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)"></textarea></span>
+                                </span>
+                                @if (showCRUD) {
+                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
+                                }
+                            </div>
+                        </td>
+                        <td class="last-cell">
+                            <div class="cell-content">
+                                <div>
+                                    <input placeholder="[verifier]" [value]="record.verifier" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event)">
+                                    <small>
+                                        <input placeholder="[verified on]" [value]="record.verifiedOn | date: 'mediumDate'" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
+                                    </small>
+                                </div>
+                                @if (showCRUD) {
+                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
+                                }
+                            </div>
+                            @if (showCRUD) {
+                                <div class="delete-button" (click)="showPopup = true">×</div>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (showCRUD) {
+                    <tr>
+                        <td>
+                            <div class="create-button" (mousedown)="$event.preventDefault()" (click)="addRecord()">+
+                            </div>
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
                         <td>
                             <span class="dose">
-                                <span>{{ record.dosage }}</span>
-                                <span class="slash">/</span>
-                                <span>{{ record.frequency }}</span>
+                                
                             </span>
                         </td>
                         <td>
-                            {{ record.verifier }}
-                            <small>{{ record.verifiedOn | date: 'mediumDate' }}</small>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
+        @if (showPopup) {
+            <div class="overlay" (click)="showPopup = false">
+                <div class="popup" (click)="$event.stopPropagation()">
+                    Popup content here
+                    <button (click)="showPopup = false">Close</button>
+                </div>
+            </div>
+        }
     `,
     styles: `
         table {
@@ -90,6 +162,75 @@ interface MedicationRecord {
             padding: 0.5rem 0.75rem;
             text-align: left;
         }
+        input, textarea {
+            font: inherit;
+            color: inherit;
+            background: transparent;
+            border: none;
+            padding: 0;
+            outline: none;
+            field-sizing: content;
+        }
+        .last-cell {
+            position: relative;
+        }
+        .cell-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .create-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--uh-green);
+            color: white;
+            font-size: 42px;
+            line-height: 1;
+            cursor: pointer;
+            margin: 0 auto;
+        }
+        .delete-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 21px;
+            height: 42px;
+            border-radius: 50%;
+            color: red;
+            font-size: 32px;
+            line-height: 1;
+            cursor: pointer;
+            position: absolute;
+            left: calc(100% + 0.75rem);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .edit-button {
+            margin-left: 4px;
+            cursor: pointer;
+            color: #666;
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .popup {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        ::placeholder {
+            color: #999;
+        }
         small {
             display: block;
             font-size: 0.75em;
@@ -97,12 +238,21 @@ interface MedicationRecord {
         }
         .dose {
             display: grid;
-            grid-template-columns: 5fr auto 6fr;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
             align-items: center;
             column-gap: 0.75rem;
-            white-space: nowrap;
+            width: 18rem;
+        }
+        .dose textarea {
+            width: 100%;
+            display: block;
+            resize: none;
+            overflow: hidden;
         }
         .dose span:first-child {
+            text-align: right;
+        }
+        .dose span:first-child textarea {
             text-align: right;
         }
         .slash {
@@ -117,6 +267,11 @@ export class MedicationRecordsComponent {
     private http = inject(HttpClient);
     private route = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
+    private host = inject(ElementRef);
+    private locale = inject(LOCALE_ID);
+    private nextTempId = -1;
+    protected showCRUD = false;
+    showPopup = false;
     patient: Patient | null = null;
     medicationRecords: MedicationRecord[] = [];
     statusMessage = 'Loading medication record...';
@@ -129,7 +284,75 @@ export class MedicationRecordsComponent {
                 return;
             }
             this.loadPatient(Number(patientId));
+            // TODO: Determine accessibility and priveleges. Show add button only if they have permission.
+            // NOTE: Preferably via a separate function
+            this.loadCRUD();
         });
+    }
+    loadCRUD() {
+        // Interace method to load the CRUD buttons / UI
+        // Require verification of permissions before this function
+        this.showCRUD = true;
+        this.cdr.markForCheck();
+    }
+    protected addRecord() {
+        if (!this.showCRUD) return;
+        this.medicationRecords.push({
+            id: this.nextTempId--,
+            doctor: '', prescribedOn: '', name: '', common_name: '', usage: '',
+            dosage: '', frequency: '', verifier: '', verifiedOn: ''
+        });
+        this.cdr.detectChanges();
+        setTimeout(() => {
+            const rows = this.host.nativeElement.querySelectorAll('tbody tr');
+            rows[this.medicationRecords.length - 1]
+                ?.querySelector('input')
+                ?.focus();
+        });
+    }
+    protected focusFirst(e: Event) {
+        if (!this.showCRUD) return;
+        const pencil = e.currentTarget as HTMLElement;
+        pencil.closest('td')?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea')?.focus();
+    }
+    protected selectAll(e: Event) {
+        if (!this.showCRUD) return;
+        const input = e.target as HTMLInputElement | HTMLTextAreaElement;
+        input.dataset['previous'] = input.value;
+        input.select();
+        input.addEventListener('mouseup', ev => ev.preventDefault(), { once: true });
+    }
+    protected focusNext(e: Event) {
+        if (!this.showCRUD) return;
+        e.preventDefault();
+        const input = e.target as HTMLInputElement | HTMLTextAreaElement;
+        const table = input.closest('table')!;
+        const inputs = Array.from(table.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
+        const next = inputs[inputs.indexOf(input) + 1];
+        if (next) {
+            next.focus();
+        } else {
+            // save the change here
+            input.blur();
+        }
+    }
+    protected restoreIfEmpty(e: Event) {
+        if (!this.showCRUD) return;
+        const input = e.target as HTMLInputElement | HTMLTextAreaElement;
+        if (input.value.trim() === '') {
+            input.value = input.dataset['previous'] ?? '';
+        }
+    }
+    protected fillDate(e: Event){
+        if (!this.showCRUD) return;
+        const input = e.target as HTMLInputElement | HTMLTextAreaElement;
+        const dateInput = input.closest('div')?.querySelector<HTMLInputElement>('small input');
+        if (input.value.trim() === '' || !dateInput || dateInput.value) {
+            return;
+        }
+        else{
+            dateInput.value = formatDate(new Date(), 'mediumDate', this.locale);
+        }
     }
     loadPatient(patientId: number) {
         this.http.get<Patient>(
