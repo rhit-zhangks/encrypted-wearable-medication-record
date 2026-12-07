@@ -3,13 +3,6 @@ CREATE DATABASE IF NOT EXISTS medication_record;
 CREATE USER 'medication_app'@'localhost'
 IDENTIFIED BY 'applicationPass'; -- MAKE THIS AGREE WITH WHAT EXISTS IN YOUR .env FILE. 
 
--- .env FILE SHOULD CONTAIN:
--- DB_HOST=localhost
--- DB_PORT=3306
--- DB_USER=medication_app
--- DB_PASSWORD=applicationPass
--- DB_NAME=medication_record
-
 GRANT SELECT, INSERT, UPDATE, DELETE
 ON medication_record.*
 TO 'medication_app'@'localhost';
