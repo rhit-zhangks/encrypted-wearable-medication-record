@@ -64,8 +64,9 @@ export class LoginComponent {
             {
                 username: user,
                 password: pass
-            }
-        ).subscribe({
+            }, {
+                withCredentials: true
+            }).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.loginMessage = 'Login successful!';

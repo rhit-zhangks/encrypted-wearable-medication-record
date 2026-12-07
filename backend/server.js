@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const dotenv = require('dotenv');
+const session = require('express-session');
 
 dotenv.config({
     path: path.join(__dirname, '.env')
@@ -14,9 +15,25 @@ const PORT = 3000;
 const db = new MySQLDatabaseAdapter();
 
 app.use(cors({
-    origin: 'http://localhost:4200'
+    origin: 'http://localhost:4200',
+    credentials: true
+}));
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true, //prevents JavaScript from reading our cookie
+        secure: false, // Localhost uses HTTP for now. It'll require much more to set up https connections.
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 1000 // 1 hour
+    }
 }));
 app.use(express.json());
+app.use('/api/patients', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+});
 
 app.get('/api/health', (req, res) => {
     res.json({
@@ -45,11 +62,23 @@ app.post('/api/login', async (req, res) => {
             });
         }
 
-        return res.json({
-            success: true,
-            message: "Login successful",
-            patientId: user.patient_id,
-            userId: user.user_id
+        req.session.user = {
+            userId: user.user_id,
+            patientId: user.patient_id
+        };
+        req.session.save((error) => {
+            if (error) {
+                console.error('Could not save session:', error);
+                return res.status(500).json({
+                    success: false,
+                    message: 'Could not establish login session.'
+                });
+            }
+            return res.json({
+                success: true,
+                message: 'Login successful',
+                patientId: user.patient_id
+            });
         });
 
     } catch (error) {
@@ -60,6 +89,51 @@ app.post('/api/login', async (req, res) => {
         });
     }
 });
+
+function requireAuth(req, res, next) {
+    if (!req.session.user) {
+        return res.status(401).json({
+            message: 'You must log in first.'
+        });
+    }
+    next();
+}
+
+function requirePatientAccess(req, res, next) {
+    const requestedPatientId = Number(req.params.patientId);
+    const loggedInPatientId = req.session.user.patientId;
+    if (requestedPatientId !== loggedInPatientId) {
+        return res.status(403).json({
+            message: 'You cannot access this patient record.'
+        });
+    }
+    next();
+}
+
+app.get('/api/session', requireAuth, (req, res) => {
+    res.json({
+        loggedIn: true,
+        patientId: req.session.user.patientId
+    });
+});
+
+app.post('/api/logout', (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            console.error('Logout error:', error);
+            return res.status(500).json({
+                message: 'Could not log out.'
+            });
+        }
+        res.clearCookie('connect.sid');
+        return res.json({
+            success: true,
+            message: 'Logged out successfully.'
+        });
+    });
+});
+
+app.use('/api/patients/:patientId', requireAuth, requirePatientAccess);
 
 app.get('/api/patients/:patientId', async (req, res) => {
     try {
@@ -108,7 +182,7 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
         return res.status(400).json({ message: 'Request body must be a JSON object.' });
     }
 
-    const { userId } = body;
+    const userId = req.session.user.userId;
 
     if (!hasValidPrescriptionIds(userId, patientIdText)) {
         return res.status(400).json({ message: 'Provide valid patientId and userId values.' });
@@ -149,7 +223,8 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
 
 app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
     const { patientId, prescriptionId } = req.params;
-    const { userId, ...changes } = req.body ?? {};
+    const changes = req.body ?? {};
+    const userId = req.session.user.userId;
 
     if (!hasValidPrescriptionIds(userId, patientId, prescriptionId)) {
         return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
@@ -184,7 +259,7 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, 
 
 app.delete('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
     const { patientId, prescriptionId } = req.params;
-    const { userId } = req.body ?? {};
+    const userId = req.session.user.userId;
 
     if (!hasValidPrescriptionIds(userId, patientId, prescriptionId)) {
         return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
