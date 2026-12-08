@@ -105,5 +105,9 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
         return resultSets[0][0].deleted_count > 0;
     }
+
+    async close() {
+        await this.pool.end();
+    }
 }
 module.exports = MySQLDatabaseAdapter;
