@@ -19,3 +19,4 @@ Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [http
 - run each of the `MySQL_XXX...` migration scripts you have not run before into the query panel in order
 - to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
 - run `node server.js` to host the backend server. Make sure to do this before any testing with the backend-frontend connection.
+- for testing, run `npm test`
