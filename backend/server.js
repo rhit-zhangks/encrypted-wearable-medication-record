@@ -43,15 +43,23 @@ app.get('/api/health', (req, res) => {
 
 app.post('/api/login', async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password, patientId } = req.body;
 
-        if (!username || !password) {
+        if (!username || !password || patientId == null || patientId === '') {
             return res.status(400).json({
                 success: false,
                 message: "Username and password are required"
             });
         }
 
+        const requestedPatientId = Number(patientId);
+        if (!Number.isSafeInteger(requestedPatientId) ||
+            requestedPatientId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid patient ID"
+            });
+        }
         const user = await db.getUserLogin(username);
 
         if (!user || user.username !== username ||
@@ -62,13 +70,51 @@ app.post('/api/login', async (req, res) => {
             });
         }
 
+        const patient = await db.getPatient(requestedPatientId);
+        if (!patient) {
+            return res.status(404).json({
+                success: false,
+                message: "Patient record not found"
+            });
+        }
+        // Check whether this account is allowed to access this patient.
+        if (user.role === 'patient') {
+            if (Number(user.patient_id) !== requestedPatientId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not authorized to access this patient record"
+                });
+            }
+        }
+        else if (user.role === 'ems') {
+            // EMS accounts may access the patient identified by the device.
+        }
+        else {
+            // Other roles.
+            return res.status(403).json({
+                success: false,
+                message: "This account is not authorized to access patient records"
+            });
+        }
+
+    req.session.regenerate((error) => {
+        if (error) {
+            console.error('Could not regenerate session:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Could not establish login session.'
+            });
+        }
+
         req.session.user = {
             userId: user.user_id,
-            patientId: user.patient_id
+            patientId: user.patient_id,
+            requestedPatientId: requestedPatientId,
+            role: user.role
         };
-        req.session.save((error) => {
-            if (error) {
-                console.error('Could not save session:', error);
+        req.session.save((saveError) => {
+            if (saveError) {
+                console.error('Could not save session:', saveError);
                 return res.status(500).json({
                     success: false,
                     message: 'Could not establish login session.'
@@ -77,9 +123,11 @@ app.post('/api/login', async (req, res) => {
             return res.json({
                 success: true,
                 message: 'Login successful',
-                patientId: user.patient_id
+                patientId: requestedPatientId,
+                role: user.role
             });
         });
+    });
 
     } catch (error) {
         console.error("Login error:", error);
@@ -100,11 +148,27 @@ function requireAuth(req, res, next) {
 }
 
 function requirePatientAccess(req, res, next) {
-    const requestedPatientId = Number(req.params.patientId);
-    const loggedInPatientId = req.session.user.patientId;
-    if (requestedPatientId !== loggedInPatientId) {
+    const { role, patientId, requestedPatientId } = req.session.user;
+    const requestedId = Number(req.params.patientId);
+    // Only allow access to the patient identified during login.
+    if (!Number.isSafeInteger(requestedId) || requestedId <= 0 || requestedId !== Number(requestedPatientId)) {
+        return res.status(403).json({message: 'Unauthorized access to record.'});
+    }
+    // Patients can only access their own record.
+    if (role === 'patient' && Number(patientId) !== requestedId) {
+        return res.status(403).json({message: 'Unauthorized access to record.'});
+    }
+    // EMS can access the scanned patient record.
+    if (role === 'patient' || role === 'ems') {
+        return next();
+    }
+    return res.status(403).json({message: 'Unauthorized access to record.'});
+}
+
+function requirePatientRole(req, res, next) {
+    if (req.session.user.role !== 'patient' || req.session.user.role !== 'caregiver') {
         return res.status(403).json({
-            message: 'You cannot access this patient record.'
+            message: 'EMS accounts can\'t modify prescriptions.'
         });
     }
     next();
@@ -113,7 +177,9 @@ function requirePatientAccess(req, res, next) {
 app.get('/api/session', requireAuth, (req, res) => {
     res.json({
         loggedIn: true,
-        patientId: req.session.user.patientId
+        patientId: req.session.user.patientId,
+        requestedPatientId: req.session.user.requestedPatientId,
+        role: req.session.user.role
     });
 });
 
@@ -173,7 +239,7 @@ app.get('/api/patients/:patientId/prescriptions', async (req, res) => {
     }
 });
 
-app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
+app.post('/api/patients/:patientId/prescriptions', requirePatientRole, async (req, res) => {
     const { patientId: patientIdText } = req.params;
     const patientId = Number(patientIdText);
 
@@ -221,7 +287,7 @@ app.post('/api/patients/:patientId/prescriptions', async (req, res) => {
     }
 });
 
-app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
+app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', requirePatientRole, async (req, res) => {
     const { patientId, prescriptionId } = req.params;
     const changes = req.body ?? {};
     const userId = req.session.user.userId;
@@ -257,7 +323,7 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, 
     }
 });
 
-app.delete('/api/patients/:patientId/prescriptions/:prescriptionId', async (req, res) => {
+app.delete('/api/patients/:patientId/prescriptions/:prescriptionId', requirePatientRole, async (req, res) => {
     const { patientId, prescriptionId } = req.params;
     const userId = req.session.user.userId;
 
