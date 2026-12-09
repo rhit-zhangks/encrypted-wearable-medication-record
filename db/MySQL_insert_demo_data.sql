@@ -31,6 +31,14 @@ VALUES
     (NULL, 'ems_test', 'ems-pass', 'ems'),
     (NULL, 'ems_test2', 'ems-pass', 'ems');
 
+INSERT INTO users (patient_id, username, password, role)
+VALUES (NULL, 'caregiver_test', 'caregiver-pass', 'caregiver');
+
+SET @caregiver_user_id = LAST_INSERT_ID();
+
+INSERT INTO caregiver_patient_access (caregiver_user_id, patient_id)
+VALUES (@caregiver_user_id, @demo_patient_id), (@caregiver_user_id, @jane_patient_id);
+
 INSERT INTO prescriptions (
     patient_id,
     prescription_name,
@@ -130,15 +138,26 @@ COMMIT;
 
 SELECT @demo_patient_id AS patient_id,
         @jane_patient_id AS jane_patient_id,
-        @john2_patient_id AS john2_patient_id;
+        @john2_patient_id AS john2_patient_id,
+        @caregiver_user_id AS caregiver_user_id;
 
 -- Display all demo accounts.
 SELECT user_id, username, patient_id, role
 FROM users
 WHERE username IN (
-    'john_demo'
+    'john_demo',
     'jane_demo',
     'john2_demo',
     'ems_test',
-    'ems_test2'
+    'ems_test2',
+    'caregiver_test'
 );
+
+SELECT
+    u.username AS caregiver,
+    p.full_name AS authorized_patient,
+    cpa.patient_id
+FROM caregiver_patient_access cpa
+JOIN users u ON cpa.caregiver_user_id = u.user_id
+JOIN patients p ON cpa.patient_id = p.patient_id
+WHERE u.username = 'caregiver_test';

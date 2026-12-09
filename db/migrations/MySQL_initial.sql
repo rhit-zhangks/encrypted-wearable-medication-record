@@ -42,5 +42,20 @@ CREATE TABLE users (
         REFERENCES patients(patient_id)
 );
 
+CREATE TABLE caregiver_patient_access (
+    caregiver_user_id INT NOT NULL,
+    patient_id INT NOT NULL,
+
+    PRIMARY KEY (caregiver_user_id, patient_id),
+
+    FOREIGN KEY (caregiver_user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (patient_id)
+        REFERENCES patients(patient_id)
+        ON DELETE CASCADE
+);
+
 CREATE INDEX idx_prescriptions_patient
 ON prescriptions(patient_id);
