@@ -56,6 +56,17 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
         return rows[0]?.username ?? null;
     }
 
+    async hasCaregiverAccess(caregiverUserId, patientId) {
+        const [rows] = await this.pool.execute(
+            `SELECT 1
+            FROM caregiver_patient_access
+            WHERE caregiver_user_id = ?
+            AND patient_id = ?`,
+            [caregiverUserId, patientId]
+        );
+        return rows.length > 0;
+    }
+
     async createPrescription(patientId, prescription, verifierUsername) {
         const [resultSets] = await this.pool.execute(
             'CALL create_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

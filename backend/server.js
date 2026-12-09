@@ -89,6 +89,18 @@ app.post('/api/login', async (req, res) => {
         else if (user.role === 'ems') {
             // EMS accounts may access the patient identified by the device.
         }
+        else if (user.role === 'caregiver') {
+            const hasAccess = await db.hasCaregiverAccess(
+                user.user_id,
+                requestedPatientId
+            );
+            if (!hasAccess) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'You are not authorized to access this patient record'
+                });
+            }
+        }
         else {
             // Other roles.
             return res.status(403).json({
@@ -147,20 +159,36 @@ function requireAuth(req, res, next) {
     next();
 }
 
-function requirePatientAccess(req, res, next) {
-    const { role, patientId, requestedPatientId } = req.session.user;
+async function requirePatientAccess(req, res, next) {
+    const { role, patientId, requestedPatientId, userId } = req.session.user;
     const requestedId = Number(req.params.patientId);
     // Only allow access to the patient identified during login.
     if (!Number.isSafeInteger(requestedId) || requestedId <= 0 || requestedId !== Number(requestedPatientId)) {
         return res.status(403).json({message: 'Unauthorized access to record.'});
     }
     // Patients can only access their own record.
-    if (role === 'patient' && Number(patientId) !== requestedId) {
-        return res.status(403).json({message: 'Unauthorized access to record.'});
-    }
-    // EMS can access the scanned patient record.
-    if (role === 'patient' || role === 'ems') {
+    if (role === 'patient') {
+        if (Number(patientId) !== requestedId) {
+            return res.status(403).json({message: 'Unauthorized access to record.'});
+        }
         return next();
+    }
+    // EMS can access the patient identified by the device.
+    if (role === 'ems') {
+        return next();
+    }
+    // Caregivers can only access assigned patients.
+    if (role === 'caregiver') {
+        try {
+            const hasAccess = await db.hasCaregiverAccess(userId, requestedId);
+            if (!hasAccess) {
+                return res.status(403).json({message: 'You are not authorized to access this patient record.'});
+            }
+            return next();
+        } catch (error) {
+            console.error('Caregiver access check failed:', error);
+            return res.status(500).json({message: 'Could not verify caregiver access.'});
+        }
     }
     return res.status(403).json({message: 'Unauthorized access to record.'});
 }
