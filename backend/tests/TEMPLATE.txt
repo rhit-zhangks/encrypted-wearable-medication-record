@@ -1,7 +1,10 @@
 const db = require('../../jest.setup');
 
-test('the data is peanut butter', () => {
-  return fetchData().then(data => {
-    expect(data).toBe('peanut butter');
+test('Gets Demo User from getPatient()', () => {
+  return db.getPatient(1).then(data => {
+    expect(data).toEqual({
+    full_name: "John Demo",
+    patient_id: 1
+      });
   });
 });
