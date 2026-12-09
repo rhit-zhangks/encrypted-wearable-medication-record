@@ -39,7 +39,7 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
     async getUserLogin(username) {
         const [rows] = await this.pool.execute(
-            `SELECT user_id, patient_id, username, password
+            `SELECT user_id, patient_id, username, password, role
             FROM users
             WHERE username = ?`,
             [username]

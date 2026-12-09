@@ -37,7 +37,7 @@ CREATE TABLE users (
     patient_id INT,
     username VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-
+    role VARCHAR(20) NOT NULL DEFAULT 'patient',
     FOREIGN KEY (patient_id)
         REFERENCES patients(patient_id)
 );
