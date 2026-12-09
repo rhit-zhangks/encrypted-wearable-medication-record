@@ -1,0 +1,114 @@
+const db = require('../../jest.setup');
+presciptionID_TEST = 0;
+
+test('Gets demo prescriptions from getPrescriptions()', () => {
+  return db.getPrescriptions(1).then(data => {
+    expect(data).toEqual([
+            {
+                common_name: "Demo A",
+                dosage_amount: "10.00",
+                dosage_unit: "mg",
+                frequency: "Demo schedule A",
+                last_verifier: "John Example",
+                patient_id: 1,
+                prescribing_doctor: "Dr. John Example",
+                prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+                prescription_id: 1,
+                prescription_name: "Demo Prescription A",
+                usage: "Test data for the medication table",
+                verification_date: new Date("2026-12-02T05:00:00.000Z")
+            },
+            {
+                common_name: null,
+                dosage_amount: "2.50",
+                dosage_unit: "mL",
+                frequency: "Demo schedule B",
+                last_verifier: "John Example",
+                patient_id: 1,
+                prescribing_doctor: "Dr. John Example",
+                prescription_date: new Date("2026-12-02T05:00:00.000Z"),
+                prescription_id: 2,
+                prescription_name: "Demo Prescription B",
+                usage: "Test data with no common name",
+                verification_date: new Date("2026-12-03T05:00:00.000Z")
+            }
+        ]);
+  });
+});
+
+test('Creates a new test prescription with createPrescription()', () => {
+ return db.createPrescription(1,{common_name: "Test A",
+                dosage_amount: "50.00",
+                dosage_unit: "mg",
+                frequency: "Test schedule A",
+                last_verifier: "John Example",
+                patient_id: 1,
+                prescribing_doctor: "Dr. John Example",
+                prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+                prescription_id: 5,
+                prescription_name: "Test Prescription A",
+                usage: "Used in tests CRUD operations",
+                verification_date: new Date("2026-12-02T05:00:00.000Z")}, "John Example").then(data => {
+                    presciptionID_TEST = data;
+    expect(data).toEqual(presciptionID_TEST);
+  });
+});
+test('Gets demo + test prescriptions from getPrescriptions()', () => {
+   
+  return db.getPrescriptions(1).then(data => {
+    expect(data).toEqual([
+            {
+                common_name: "Demo A",
+                dosage_amount: "10.00",
+                dosage_unit: "mg",
+                frequency: "Demo schedule A",
+                last_verifier: "John Example",
+                patient_id: 1,
+                prescribing_doctor: "Dr. John Example",
+                prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+                prescription_id: 1,
+                prescription_name: "Demo Prescription A",
+                usage: "Test data for the medication table",
+                verification_date: new Date("2026-12-02T05:00:00.000Z")
+            },
+            {
+                common_name: null,
+                dosage_amount: "2.50",
+                dosage_unit: "mL",
+                frequency: "Demo schedule B",
+                last_verifier: "John Example",
+                patient_id: 1,
+                prescribing_doctor: "Dr. John Example",
+                prescription_date: new Date("2026-12-02T05:00:00.000Z"),
+                prescription_id: 2,
+                prescription_name: "Demo Prescription B",
+                usage: "Test data with no common name",
+                verification_date: new Date("2026-12-03T05:00:00.000Z")
+            },
+            {common_name: "Test A",
+                dosage_amount: "50.00",
+                dosage_unit: "mg",
+                frequency: "Test schedule A",
+                last_verifier: "John Example",
+                patient_id: 1,
+                prescribing_doctor: "Dr. John Example",
+                prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+                prescription_id: presciptionID_TEST,
+                prescription_name: "Test Prescription A",
+                usage: "Used in tests CRUD operations",
+                verification_date: new Date("2026-12-08T05:00:00.000Z")
+            }
+        ]);
+  });
+});
+
+
+
+test('Gets demo + test prescriptions from getPrescriptions()', () => {
+   
+  return db.deletePrescription(1,presciptionID_TEST).then(data => {
+    expect(data).toEqual(true);
+            
+  });
+});
+
