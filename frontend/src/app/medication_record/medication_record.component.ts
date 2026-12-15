@@ -1,4 +1,6 @@
 import { Component, inject, ChangeDetectorRef, ElementRef, LOCALE_ID } from "@angular/core";
+import { Router } from "@angular/router";
+import { AuthService } from "../auth/auth.service";
 import { DatePipe, formatDate } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute } from "@angular/router";
@@ -45,6 +47,7 @@ type PendingChange =
     standalone: true,
     imports: [DatePipe],
     template: `
+        <button class="brand-button" (click)="logout()">Log Out</button>
         <div class="table-wrapper">
         <div class="header-row">
             <h2>{{ patient?.full_name || 'Medication Record' }}</h2>
@@ -351,6 +354,8 @@ export class MedicationRecordsComponent {
     private http = inject(HttpClient);
     private route = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
+    private router = inject(Router);
+    private authService = inject(AuthService);
     private host = inject(ElementRef);
     private locale = inject(LOCALE_ID);
     private nextTempId = -1;
@@ -506,8 +511,9 @@ export class MedicationRecordsComponent {
     }
     loadPatient(patientId: number) {
         this.http.get<Patient>(
-            `http://localhost:3000/api/patients/${patientId}`
-        ).subscribe({
+            `http://localhost:3000/api/patients/${patientId}`, {
+                withCredentials: true
+            }).subscribe({
             next: patient => {
                 this.patient = patient;
                 this.cdr.markForCheck();
@@ -519,8 +525,9 @@ export class MedicationRecordsComponent {
             }
         });
         this.http.get<Prescription[]>(
-            `http://localhost:3000/api/patients/${patientId}/prescriptions`
-        ).subscribe({
+            `http://localhost:3000/api/patients/${patientId}/prescriptions`, {
+                withCredentials: true
+            }).subscribe({
             next: prescriptions => {
                 this.medicationRecords = prescriptions.map(p => ({
                     id: p.prescription_id,
@@ -543,6 +550,19 @@ export class MedicationRecordsComponent {
             error: error => {
                 console.error('Could not load prescriptions:', error);
                 this.statusMessage = 'Could not load prescriptions.';
+                this.cdr.markForCheck();
+            }
+        });
+    }
+    
+    logout() {
+        this.authService.logout().subscribe({
+            next: () => {
+                this.router.navigate(['/login'], { replaceUrl: true });
+            },
+            error: error => {
+                console.error('Logout failed:', error);
+                this.statusMessage = 'Could not log out. Please try again.';
                 this.cdr.markForCheck();
             }
         });

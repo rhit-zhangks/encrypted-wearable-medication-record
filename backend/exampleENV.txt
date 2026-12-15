@@ -1,0 +1,6 @@
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=example_user
+DB_PASSWORD=example_password
+DB_NAME=name_of_db
+SESSION_SECRET=long_session_secret_key

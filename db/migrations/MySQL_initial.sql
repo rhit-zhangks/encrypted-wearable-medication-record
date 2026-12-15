@@ -3,16 +3,6 @@ CREATE DATABASE IF NOT EXISTS medication_record;
 CREATE USER 'medication_app'@'localhost'
 IDENTIFIED BY 'applicationPass'; -- MAKE THIS AGREE WITH WHAT EXISTS IN YOUR .env FILE. 
 
-CREATE USER IF NOT EXISTS 'medication_app'@'localhost'
-IDENTIFIED BY 'applicationPass';
-
--- .env FILE SHOULD CONTAIN:
--- DB_HOST=localhost
--- DB_PORT=3306
--- DB_USER=medication_app
--- DB_PASSWORD=applicationPass
--- DB_NAME=medication_record
-
 GRANT SELECT, INSERT, UPDATE, DELETE
 ON medication_record.*
 TO 'medication_app'@'localhost';
@@ -47,9 +37,24 @@ CREATE TABLE users (
     patient_id INT,
     username VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'patient',
+    FOREIGN KEY (patient_id)
+        REFERENCES patients(patient_id)
+);
+
+CREATE TABLE caregiver_patient_access (
+    caregiver_user_id INT NOT NULL,
+    patient_id INT NOT NULL,
+
+    PRIMARY KEY (caregiver_user_id, patient_id),
+
+    FOREIGN KEY (caregiver_user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
 
     FOREIGN KEY (patient_id)
         REFERENCES patients(patient_id)
+        ON DELETE CASCADE
 );
 
 CREATE INDEX idx_prescriptions_patient
