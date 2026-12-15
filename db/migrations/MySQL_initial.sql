@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS prescriptions (
     patient_id INT NOT NULL,
     prescription_name VARCHAR(255) NOT NULL,
     common_name VARCHAR(255),
+    isPrescription BOOLEAN NOT NULL,
     `usage` TEXT NOT NULL,
     prescribing_doctor VARCHAR(255) NOT NULL,
     prescription_date DATE NOT NULL,
