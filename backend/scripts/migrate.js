@@ -87,6 +87,19 @@ async function executeMigration(connection, filename) {
 
     console.log(`Applying migration: ${filename}`);
 
+    // MySQL protects procedures owned by root from replacement by the migrator.
+    if (filename === 'MySQL_006_prescription_type.sql') {
+        const [legacy] = await connection.query(`
+            SELECT ROUTINE_NAME FROM information_schema.ROUTINES
+            WHERE ROUTINE_SCHEMA = DATABASE() AND ROUTINE_TYPE = 'PROCEDURE'
+              AND ROUTINE_NAME IN ('list_prescriptions', 'create_prescription', 'update_prescription')
+              AND DEFINER LIKE 'root@%'
+        `);
+        if (legacy.length) {
+            throw new Error('Stop the backend, run db/MySQL_prepare_006.sql as root on the target database, then rerun node scripts/migrate.js.');
+        }
+    }
+
     await connection.query(sql);
     await recordMigration(connection, filename);
 
