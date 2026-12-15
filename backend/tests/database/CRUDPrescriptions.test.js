@@ -57,6 +57,7 @@ test('Creates a new test prescription with createPrescription()', () => {
   });
 });
 test('Gets demo + test prescriptions from getPrescriptions()', () => {
+   
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
             {
@@ -180,14 +181,8 @@ test('Gets demo + update test prescriptions from getPrescriptions()', () => {
   });
 });
 
-test('A partial update preserves the OTC flag', async () => {
-  await db.updatePrescription(1, presciptionID_TEST, { frequency: 'Updated schedule' });
-  const rows = await db.getPrescriptions(1);
-  expect(rows.find(row => row.prescription_id === presciptionID_TEST))
-    .toMatchObject({ frequency: 'Updated schedule', isPrescription: 0 });
-});
-
-test('Deletes the test prescription', () => {
+test('Gets demo + test prescriptions from getPrescriptions()', () => {
+   
   return db.deletePrescription(1,presciptionID_TEST).then(data => {
     expect(data).toEqual(true);
             

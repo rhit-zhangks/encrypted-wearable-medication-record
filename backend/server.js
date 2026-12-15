@@ -282,10 +282,6 @@ app.post('/api/patients/:patientId/prescriptions', requirePatientRole, async (re
         return res.status(400).json({ message: 'Provide valid patientId and userId values.' });
     }
 
-    if (Object.hasOwn(body, 'isPrescription') && ![true, false, 1, 0].includes(body.isPrescription)) {
-        return res.status(400).json({ message: 'isPrescription must be a boolean or 0 or 1.' });
-    }
-
     const requiredFields = [
         'prescription_name',
         'usage',
@@ -328,12 +324,8 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', requirePatie
         return res.status(400).json({ message: 'Provide valid patientId, prescriptionId, and userId values.' });
     }
 
-    if (Object.hasOwn(changes, 'isPrescription') && ![true, false, 1, 0].includes(changes.isPrescription)) {
-        return res.status(400).json({ message: 'isPrescription must be a boolean or 0 or 1.' });
-    }
-
     const editableFields = [
-        'prescription_name', 'common_name', 'isPrescription', 'usage', 'prescribing_doctor',
+        'prescription_name', 'common_name', 'usage', 'prescribing_doctor',
         'prescription_date', 'dosage_amount', 'dosage_unit', 'frequency'
     ];
     const fields = Object.keys(changes);
