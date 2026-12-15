@@ -1,4 +1,3 @@
--- script to insert fake patients, users, and prescriptions
 USE medication_record;
 
 START TRANSACTION;
