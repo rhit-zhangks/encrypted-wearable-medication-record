@@ -1,5 +1,5 @@
--- Run once as a MySQL administrator
--- Replace both placeholders in MySQL workbench before executing
+-- run once as a MySQL administrator
+-- replace both placeholders in MySQL workbench before executing
 CREATE DATABASE IF NOT EXISTS medication_record;
 
 -- backend server user (DB_PASSWORD)
