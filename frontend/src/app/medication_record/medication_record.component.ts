@@ -35,13 +35,37 @@ interface MedicationRecord {
     verifiedOn: string;
 }
 
+type PendingChange =
+    | { type: 'delete'; id: number; values: MedicationRecord; index: number }
+    | { type: 'update'; id: number; values: Partial<MedicationRecord> }
+    | { type: 'create'; id: number; values: MedicationRecord; index: number };
+
 @Component({
     selector: 'app-medication-records',
     standalone: true,
     imports: [DatePipe],
     template: `
-        <h2>{{ patient?.full_name || 'Medication Record' }}</h2>
-        <p>{{ statusMessage }}</p>
+        <div class="table-wrapper">
+        <div class="header-row">
+            <h2>{{ patient?.full_name || 'Medication Record' }}</h2>
+            @if (canEdit) {
+                <label class="switch">
+                    <input type="checkbox" [checked]="showCRUD" (change)="toggleEdit()">
+                    <span class="slider"></span>
+                    Edit
+                </label>
+            }
+            @if (showCRUD) {
+                <div class="header-buttons">
+                    <button (click)="undo()" [disabled]="!pendingChanges.length">Undo</button>
+                    <button (click)="redo()" [disabled]="!redoStack.length">Redo</button>
+                    <button>Save All</button>
+                </div>
+            }
+        </div>
+        @if (statusMessage) {
+            <p>{{ statusMessage }}</p>
+        }
         <table>
             <thead>
                 <tr>
@@ -59,66 +83,57 @@ interface MedicationRecord {
                         <td>
                             <div class="cell-content">
                                 <div id="doctor-info">
-                                    <input placeholder="[doctor]" [value]="record.doctor" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event)">
+                                    <input placeholder="[doctor]" [value]="record.doctor" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event); commit(record, 'doctor', $event)">
                                     <small>
                                         <input placeholder="[prescribed on]" [value]="record.prescribedOn | date: 'mediumDate'" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
                                     </small>
                                 </div>
-                                @if (showCRUD) {
-                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
-                                }
+                                <span class="edit-button" [style.visibility]="showCRUD ? 'visible' : 'hidden'" (click)="focusFirst($event)">✎</span>
                             </div>
                         </td>
                         <td>
                             <div class="cell-content">
-                                <input placeholder="[name]" [value]="record.name" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
-                                @if (showCRUD) {
-                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
-                                }
+                                <input placeholder="[name]" [value]="record.name" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); commit(record, 'name', $event)">
+                                <span class="edit-button" [style.visibility]="showCRUD ? 'visible' : 'hidden'" (click)="focusFirst($event)">✎</span>
                             </div>
                         </td>
                         <td>
                             <div class="cell-content">
-                                <input placeholder="[common name]" [value]="record.common_name" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
-                                @if (showCRUD) {
-                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
-                                }
+                                <input placeholder="[common name]" [value]="record.common_name" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); commit(record, 'common_name', $event)">
+                                <span class="edit-button" [style.visibility]="showCRUD ? 'visible' : 'hidden'" (click)="focusFirst($event)">✎</span>
                             </div>
                         </td>
                         <td>
                             <div class="cell-content">
-                                <input placeholder="[usage]" [value]="record.usage" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
-                                @if (showCRUD) {
-                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
-                                }
+                                <input placeholder="[usage]" [value]="record.usage" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); commit(record, 'usage', $event)">
+                                <span class="edit-button" [style.visibility]="showCRUD ? 'visible' : 'hidden'" (click)="focusFirst($event)">✎</span>
                             </div>
                         </td>
                         <td>
                             <div class="cell-content">
                                 <span class="dose">
-                                    <span><textarea rows="1" placeholder="[dosage]" [value]="record.dosage" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)"></textarea></span>
+                                    <span><textarea rows="1" placeholder="[dosage]" [value]="record.dosage" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); commit(record, 'dosage', $event)"></textarea></span>
                                     <span class="slash">/</span>
-                                    <span><textarea rows="1" placeholder="[frequency]" [value]="record.frequency" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)"></textarea></span>
+                                    <span><textarea rows="1" placeholder="[frequency]" [value]="record.frequency" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); commit(record, 'frequency', $event)"></textarea></span>
                                 </span>
-                                @if (showCRUD) {
-                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
-                                }
+                                <span class="edit-button" [style.visibility]="showCRUD ? 'visible' : 'hidden'" (click)="focusFirst($event)">✎</span>
                             </div>
                         </td>
                         <td class="last-cell">
                             <div class="cell-content">
                                 <div>
-                                    <input placeholder="[verifier]" [value]="record.verifier" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event)">
-                                    <small>
+                                    <input placeholder="[verifier]" [value]="record.verifier" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event); commit(record, 'verifier', $event)">
+                                    <small class="verified-date" [class.stale]="isStale(record.verifiedOn)">
                                         <input placeholder="[verified on]" [value]="record.verifiedOn | date: 'mediumDate'" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
+                                        @if (isStale(record.verifiedOn)) {
+                                            <span>⚠</span>
+                                        }
                                     </small>
                                 </div>
-                                @if (showCRUD) {
-                                    <span class="edit-button" (click)="focusFirst($event)">✎</span>
-                                }
+                                <span class="edit-button" [style.visibility]="showCRUD ? 'visible' : 'hidden'" (click)="focusFirst($event)">✎</span>
                             </div>
                             @if (showCRUD) {
-                                <div class="delete-button" (click)="showPopup = true">×</div>
+                                <div class="delete-button" (click)="deleteRecord(record)">×</div>
                             }
                         </td>
                     </tr>
@@ -143,6 +158,8 @@ interface MedicationRecord {
                 }
             </tbody>
         </table>
+        </div>
+        <!-- DEBUG: remove once the review screen exists -->
         @if (showPopup) {
             <div class="overlay" (click)="showPopup = false">
                 <div class="popup" (click)="$event.stopPropagation()">
@@ -170,6 +187,65 @@ interface MedicationRecord {
             padding: 0;
             outline: none;
             field-sizing: content;
+        }
+        .table-wrapper {
+            width: fit-content;
+        }
+        h2 {
+            margin: 0;
+        }
+        .header-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            position: relative;
+        }
+        .switch {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            border-radius: 11px;
+            background: #ccc;
+            transition: background 0.2s;
+        }
+        .slider::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.2s;
+        }
+        .switch input:checked + .slider {
+            background: var(--uh-green);
+        }
+        .switch input:checked + .slider::after {
+            transform: translateX(18px);
+        }
+        .header-buttons {
+            grid-column: 3;
+            justify-self: end;
+            display: flex;
+            gap: 0.5rem;
         }
         .last-cell {
             position: relative;
@@ -231,6 +307,14 @@ interface MedicationRecord {
         ::placeholder {
             color: #999;
         }
+        .verified-date {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .verified-date.stale {
+            color: #e6a700;
+        }
         small {
             display: block;
             font-size: 0.75em;
@@ -271,7 +355,10 @@ export class MedicationRecordsComponent {
     private locale = inject(LOCALE_ID);
     private nextTempId = -1;
     protected showCRUD = false;
+    protected canEdit = false;
     showPopup = false;
+    pendingChanges: PendingChange[] = [];
+    redoStack: PendingChange[] = [];
     patient: Patient | null = null;
     medicationRecords: MedicationRecord[] = [];
     statusMessage = 'Loading medication record...';
@@ -292,16 +379,22 @@ export class MedicationRecordsComponent {
     loadCRUD() {
         // Interace method to load the CRUD buttons / UI
         // Require verification of permissions before this function
-        this.showCRUD = true;
+        this.canEdit = true;
         this.cdr.markForCheck();
+    }
+    protected toggleEdit() {
+        this.showCRUD = !this.showCRUD;
     }
     protected addRecord() {
         if (!this.showCRUD) return;
-        this.medicationRecords.push({
+        const record: MedicationRecord = {
             id: this.nextTempId--,
             doctor: '', prescribedOn: '', name: '', common_name: '', usage: '',
             dosage: '', frequency: '', verifier: '', verifiedOn: ''
-        });
+        };
+        this.pendingChanges.push({ type: 'delete', id: record.id, values: record, index: this.medicationRecords.length });
+        this.redoStack = [];
+        this.medicationRecords.push(record);
         this.cdr.detectChanges();
         setTimeout(() => {
             const rows = this.host.nativeElement.querySelectorAll('tbody tr');
@@ -309,6 +402,49 @@ export class MedicationRecordsComponent {
                 ?.querySelector('input')
                 ?.focus();
         });
+    }
+    protected deleteRecord(record: MedicationRecord) {
+        if (!this.showCRUD) return;
+        const index = this.medicationRecords.indexOf(record);
+        this.medicationRecords.splice(index, 1);
+        this.pendingChanges.push({ type: 'create', id: record.id, values: record, index });
+        this.redoStack = [];
+    }
+    protected undo() {
+        if (!this.showCRUD) return;
+        // pop from pendingChanges
+        // push the inverse change to redoStack
+        this.popApplyAndPushInverse(this.pendingChanges, this.redoStack);
+    }
+    protected redo() {
+        if (!this.showCRUD) return;
+        // pop from redoStack
+        // push the inverse change to pendingChanges
+        this.popApplyAndPushInverse(this.redoStack, this.pendingChanges);
+    }
+    private popApplyAndPushInverse(from: PendingChange[], to: PendingChange[]) {
+        const change = from.pop();
+        if (!change) return;
+        switch (change.type) {
+            case 'delete':
+                this.medicationRecords.splice(change.index, 1);
+                to.push({ type: 'create', id: change.id, values: change.values, index: change.index });
+                break;
+            case 'create':
+                this.medicationRecords.splice(change.index, 0, change.values);
+                to.push({ type: 'delete', id: change.id, values: change.values, index: change.index });
+                break;
+            case 'update': {
+                const record = this.medicationRecords.find(r => r.id === change.id)!;
+                const inverse = Object.fromEntries(
+                    Object.keys(change.values).map(k => [k, record[k as keyof MedicationRecord]])
+                ) as Partial<MedicationRecord>;
+                Object.assign(record, change.values);
+                to.push({ type: 'update', id: change.id, values: inverse });
+                break;
+            }
+        }
+        this.cdr.markForCheck();
     }
     protected focusFirst(e: Event) {
         if (!this.showCRUD) return;
@@ -342,6 +478,20 @@ export class MedicationRecordsComponent {
         if (input.value.trim() === '') {
             input.value = input.dataset['previous'] ?? '';
         }
+    }
+    protected commit(record: MedicationRecord, key: Exclude<keyof MedicationRecord, 'id'>, e: Event) {
+        if (!this.showCRUD) return;
+        const input = e.target as HTMLInputElement | HTMLTextAreaElement;
+        // If there is no edit made, return
+        if (input.value === record[key]) return;
+        // Otherwise, a change was made to a field
+        this.pendingChanges.push({ type: 'update', id: record.id, values: { [key]: record[key] } as Partial<MedicationRecord> });
+        this.redoStack = [];
+        record[key] = input.value;
+    }
+    protected isStale(date: string) {
+        if (!date) return false;
+        return (Date.now() - new Date(date).getTime()) / 86400000 >= 30;
     }
     protected fillDate(e: Event){
         if (!this.showCRUD) return;
