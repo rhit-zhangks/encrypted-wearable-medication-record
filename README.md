@@ -15,9 +15,9 @@ Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [http
 - Once completed, launch the MySQL workbench
 - `database -> connect to database`. Use local instance for `stored connection`
 - enter password from before on next page
-- **One-time reset for developers who ran SQL scripts manually:** stop the backend and back up anything you need. Only on your disposable local MySQL instance, run `DROP DATABASE medication_record;` as root. This deletes all local records. Skip this for new installs and databases already up to date through migration 006.
-- copy `.env.example` to `.env` in `backend` or update your existing `.env`. Set both passwords and `SESSION_SECRET`. Dropping the database keeps existing MySQL accounts and passwords.
-- open `db/MySQL_setup.sql` in MySQL Workbench as root, replace the two password placeholders in the query tab with the matching values from `.env`, and execute it
+- **one-time reset before migration script** run `DROP DATABASE medication_record;` as root to delete all records. Skip this for new installs and databases already up to date through migration 006.
+- copy `.env.example` to `.env` in `backend` or update your existing `.env`. Set both passwords and `SESSION_SECRET`.
+- open `db/MySQL_setup.sql` in MySQL Workbench as root, replace the two password placeholders in the query tab with the matching values from `.env`, and execute it. Note that MySQL requires passwords to be 8 characters long and have a number and special character.
 - run `node scripts/migrate.js` from `backend` to apply all pending migrations in order. For future updates, rerun this command without resetting the database.
 - to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
 
