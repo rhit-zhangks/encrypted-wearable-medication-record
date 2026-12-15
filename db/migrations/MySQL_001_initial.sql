@@ -1,13 +1,3 @@
-CREATE DATABASE IF NOT EXISTS medication_record;
-
-CREATE USER 'medication_app'@'localhost'
-IDENTIFIED BY 'applicationPass'; -- MAKE THIS AGREE WITH WHAT EXISTS IN YOUR .env FILE. 
-
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON medication_record.*
-TO 'medication_app'@'localhost';
-
-USE medication_record;
 CREATE TABLE IF NOT EXISTS patients (
     patient_id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(255) NOT NULL
