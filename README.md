@@ -17,7 +17,7 @@ Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [http
 - enter password from before on next page
 - copy `.env.example` to `.env` in `backend` and set both passwords and `SESSION_SECRET`
 - open `db/MySQL_setup.sql` in MySQL Workbench as root, replace the two password placeholders in the query tab with the matching values from `.env`, and execute it
-- run `node scripts/migrate.js` from `backend` to apply all pending migrations in order
+- run `node scripts/migrate.js` from `backend` to apply all pending migrations in order. If you have already run migrations 001-005, add the `--baseline` flag by running `node scripts/migrate.js --baseline`
 - to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
 
 ## running the backend
