@@ -1,4 +1,4 @@
--- Older rows were prescriptions. Preserve existing OTC flags on databases
+-- add new OTC vs prescription field, preserving existing OTC flags on databases
 -- that already have the column from the manual setup scripts.
 SET @add_flag = IF(
     EXISTS (
