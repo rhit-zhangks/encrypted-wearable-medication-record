@@ -1,7 +1,3 @@
-USE medication_record;
-
-DELIMITER $$
-
 CREATE PROCEDURE create_prescription(
     IN p_patient_id INT,
     IN p_prescription_name VARCHAR(255),
@@ -46,9 +42,4 @@ BEGIN
     );
 
     SELECT LAST_INSERT_ID() AS prescription_id;
-END$$
-
-DELIMITER ;
-
-GRANT EXECUTE ON PROCEDURE medication_record.create_prescription
-TO 'medication_app'@'localhost';
+END;

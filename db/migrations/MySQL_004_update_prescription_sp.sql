@@ -1,7 +1,3 @@
-USE medication_record;
-
-DELIMITER $$
-
 CREATE PROCEDURE update_prescription(
     IN p_patient_id INT,
     IN p_prescription_id INT,
@@ -32,9 +28,4 @@ BEGIN
     SELECT prescription_id
     FROM prescriptions
     WHERE patient_id = p_patient_id AND prescription_id = p_prescription_id;
-END$$
-
-DELIMITER ;
-
-GRANT EXECUTE ON PROCEDURE medication_record.update_prescription
-TO 'medication_app'@'localhost';
+END;
