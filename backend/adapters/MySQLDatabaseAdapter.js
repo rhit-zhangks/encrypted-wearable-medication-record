@@ -69,11 +69,12 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
     async createPrescription(patientId, prescription, verifierUsername) {
         const [resultSets] = await this.pool.execute(
-            'CALL create_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'CALL create_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 patientId,
                 prescription.prescription_name,
                 prescription.common_name ?? null,
+                prescription.isPrescription,
                 prescription.usage,
                 prescription.prescribing_doctor,
                 prescription.prescription_date,
@@ -89,13 +90,14 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
     async updatePrescription(patientId, prescriptionId, changes) {
         const [resultSets] = await this.pool.execute(
-            'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 patientId,
                 prescriptionId,
                 changes.prescription_name ?? null,
                 Object.hasOwn(changes, 'common_name'),
                 changes.common_name ?? null,
+                changes.isPrescription,
                 changes.usage ?? null,
                 changes.prescribing_doctor ?? null,
                 changes.prescription_date ?? null,
