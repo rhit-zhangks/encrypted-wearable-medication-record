@@ -1,6 +1,6 @@
 const db = require('../../jest.setup');
 presciptionID_TEST = 0;
-
+const testDate = new Date();
 test('Gets demo prescriptions from getPrescriptions()', () => {
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
@@ -102,7 +102,7 @@ test('Gets demo + test prescriptions from getPrescriptions()', () => {
                 prescription_id: presciptionID_TEST,
                 prescription_name: "Test Prescription A",
                 usage: "Used in tests CRUD operations",
-                verification_date: new Date("2026-12-08T05:00:00.000Z")
+                verification_date: new Date(testDate.toISOString().split('T')[0] + "T05:00:00.000Z")
             }
         ]);
   });
@@ -175,7 +175,7 @@ test('Gets demo + update test prescriptions from getPrescriptions()', () => {
                 prescription_id: presciptionID_TEST,
                 prescription_name: "Test Prescription B",
                 usage: "Used in tests CRUD operations",
-                verification_date: new Date("2026-12-08T05:00:00.000Z")
+                verification_date: new Date( testDate.toISOString().split('T')[0] + "T05:00:00.000Z")
             }
         ]);
   });
