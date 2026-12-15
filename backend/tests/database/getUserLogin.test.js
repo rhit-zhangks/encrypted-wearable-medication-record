@@ -5,6 +5,7 @@ test('Gets user login from getUserLogin()', () => {
     expect(data).toEqual({
     password: "demo-pass",
     patient_id: 1,
+    role: "patient",
     user_id: 1,
     username: "john_demo"});
   });
