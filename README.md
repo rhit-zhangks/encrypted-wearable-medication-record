@@ -7,7 +7,7 @@ This is a senior capstone project!
 - `cd frontend` then `npm i` to install packages
 - run `npm start` to host the site locally at [http://localhost:4200](http://localhost:4200/login)
 
-## running the backend
+## setting up the backend
 - `cd backend` then `npm i` to install packages
 Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/), or [here](https://dev.mysql.com/downloads/mysql/8.0.html) for macs
 - When running the installation, once you are prompted to choose a password, choose something that you'll remember(this will be the root user). Don't worry about creating an account.
@@ -19,5 +19,7 @@ Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [http
 - open `db/MySQL_setup.sql` in MySQL Workbench as root, replace the two password placeholders in the query tab with the matching values from `.env`, and execute it
 - run `node scripts/migrate.js` from `backend` to apply all pending migrations in order
 - to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
+
+## running the backend
 - run `node server.js` to host the backend server. Make sure to do this before any testing with the backend-frontend connection.
 - for testing, run `npm test`
