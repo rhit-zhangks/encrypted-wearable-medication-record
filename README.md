@@ -15,8 +15,9 @@ Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [http
 - Once completed, launch the MySQL workbench
 - `database -> connect to database`. Use local instance for `stored connection`
 - enter password from before on next page
-- copy and paste most of `MySQL_initial.sql` into the opened query panel, and after modifying what you need to, hit the lightning bolt symbol
-- run each of the `MySQL_XXX...` migration scripts you have not run before into the query panel in order
+- copy the contents of `.env.example` into your own `.env` and change the. `DB_PASSWORD` and `MIGRATION_DB_PASSWORD` to your desired new value
+- copy the contents of `My_SQL_setup.sql into MySQL workbench and make sure the user password matches your .env file before executing
+- run `node scripts/migrate.js` to run all new migrations
 - to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
 - run `node server.js` to host the backend server. Make sure to do this before any testing with the backend-frontend connection.
 - for testing, run `npm test`
