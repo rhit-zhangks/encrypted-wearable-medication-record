@@ -1,9 +1,10 @@
-import { Component, inject, ChangeDetectorRef, ElementRef, LOCALE_ID } from "@angular/core";
+import { Component, inject, ChangeDetectorRef, ElementRef, LOCALE_ID, HostListener } from "@angular/core";
 import { Router } from "@angular/router";
 import { AuthService } from "../auth/auth.service";
 import { DatePipe, formatDate } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute } from "@angular/router";
+import { firstValueFrom } from 'rxjs';
 
 interface Patient {
     patient_id: number;
@@ -62,12 +63,16 @@ type PendingChange =
                 <div class="header-buttons">
                     <button (click)="undo()" [disabled]="!pendingChanges.length">Undo</button>
                     <button (click)="redo()" [disabled]="!redoStack.length">Redo</button>
-                    <button>Save All</button>
+                    <button (click)="saveAll()">Save All</button>
                 </div>
             }
         </div>
         @if (statusMessage) {
             <p>{{ statusMessage }}</p>
+        }
+        @if (failedChanges.length) {
+            <p>Some changes could not be saved:</p>
+            <pre>{{ failedChanges.join('\\n') }}</pre>
         }
         <table>
             <thead>
@@ -86,7 +91,7 @@ type PendingChange =
                         <td>
                             <div class="cell-content">
                                 <div id="doctor-info">
-                                    <input placeholder="[doctor]" [value]="record.doctor" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event); commit(record, 'doctor', $event)">
+                                    <input placeholder="[doctor]" [value]="record.doctor" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate(record, 'prescribedOn', $event); commit(record, 'doctor', $event)">
                                     <small>
                                         <input placeholder="[prescribed on]" [value]="record.prescribedOn | date: 'mediumDate'" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
                                     </small>
@@ -125,7 +130,7 @@ type PendingChange =
                         <td class="last-cell">
                             <div class="cell-content">
                                 <div>
-                                    <input placeholder="[verifier]" [value]="record.verifier" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate($event); commit(record, 'verifier', $event)">
+                                    <input placeholder="[verifier]" [value]="record.verifier" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event); fillDate(record, 'verifiedOn', $event); commit(record, 'verifier', $event)">
                                     <small class="verified-date" [class.stale]="isStale(record.verifiedOn)">
                                         <input placeholder="[verified on]" [value]="record.verifiedOn | date: 'mediumDate'" [readonly]="!showCRUD" (focus)="selectAll($event)" (keydown.enter)="focusNext($event)" (blur)="restoreIfEmpty($event)">
                                         @if (isStale(record.verifiedOn)) {
@@ -166,7 +171,8 @@ type PendingChange =
         @if (showPopup) {
             <div class="overlay" (click)="showPopup = false">
                 <div class="popup" (click)="$event.stopPropagation()">
-                    Popup content here
+                    <pre>{{ changesJson }}</pre>
+                    <button (click)="confirmSave()">Save</button>
                     <button (click)="showPopup = false">Close</button>
                 </div>
             </div>
@@ -364,6 +370,10 @@ export class MedicationRecordsComponent {
     showPopup = false;
     pendingChanges: PendingChange[] = [];
     redoStack: PendingChange[] = [];
+    private originalRecords: MedicationRecord[] = [];
+    protected changesJson = '';
+    private saveData: { deletes: number[]; creates: ({ tempId: number } & Record<string, string | number>)[]; updates: ({ id: number } & Record<string, string | number>)[] } = { deletes: [], creates: [], updates: [] };
+    protected failedChanges: string[] = [];
     patient: Patient | null = null;
     medicationRecords: MedicationRecord[] = [];
     statusMessage = 'Loading medication record...';
@@ -386,6 +396,12 @@ export class MedicationRecordsComponent {
         // Require verification of permissions before this function
         this.canEdit = true;
         this.cdr.markForCheck();
+    }
+    @HostListener('window:beforeunload', ['$event'])
+    protected warnUnsaved(e: BeforeUnloadEvent) {
+        if (this.pendingChanges.length) {
+            e.preventDefault();
+        }
     }
     protected toggleEdit() {
         this.showCRUD = !this.showCRUD;
@@ -494,11 +510,98 @@ export class MedicationRecordsComponent {
         this.redoStack = [];
         record[key] = input.value;
     }
+    protected saveAll() {
+        const deletes = this.originalRecords
+            .filter(o => !this.medicationRecords.some(r => r.id === o.id))
+            .map(o => o.id);
+        const creates = this.medicationRecords
+            .filter(r => r.id < 0)
+            .map(r => ({ tempId: r.id, ...this.toApi(r), isPrescription: 1 }));
+        const updates = this.medicationRecords
+            .filter(r => r.id > 0)
+            .flatMap(r => {
+                const original = this.originalRecords.find(o => o.id === r.id);
+                if (!original) return [];
+                const changed: Partial<MedicationRecord> = {};
+                for (const key of Object.keys(original) as (keyof MedicationRecord)[]) {
+                    if (key !== 'id' && r[key] !== original[key]) {
+                        Object.assign(changed, { [key]: r[key] });
+                    }
+                }
+                const fields = this.toApi(changed);
+                return Object.keys(fields).length ? [{ id: r.id, ...fields }] : [];
+            });
+        this.saveData = { deletes, creates, updates };
+        this.changesJson = JSON.stringify({ deletes, creates, updates }, null, 2);
+        this.showPopup = true;
+    }
+    protected async confirmSave() {
+        const patientId = this.patient?.patient_id;
+        if (!patientId) return;
+        const base = `http://localhost:3000/api/patients/${patientId}/prescriptions`;
+        const options = { withCredentials: true };
+        const failed: string[] = [];
+        for (const id of this.saveData.deletes) {
+            try {
+                await firstValueFrom(this.http.delete(`${base}/${id}`, options));
+                this.originalRecords = this.originalRecords.filter(o => o.id !== id);
+            } catch {
+                failed.push(JSON.stringify({ delete: id }));
+            }
+        }
+        for (const update of this.saveData.updates) {
+            const { id, ...fields } = update;
+            try {
+                await firstValueFrom(this.http.patch(`${base}/${id}`, fields, options));
+                const record = this.medicationRecords.find(r => r.id === id);
+                const index = this.originalRecords.findIndex(o => o.id === id);
+                if (record && index >= 0) this.originalRecords[index] = { ...record };
+            } catch {
+                failed.push(JSON.stringify(update));
+            }
+        }
+        for (const create of this.saveData.creates) {
+            const { tempId, ...fields } = create;
+            try {
+                const response = await firstValueFrom(
+                    this.http.post<{ prescription_id: number }>(base, fields, options)
+                );
+                const record = this.medicationRecords.find(r => r.id === tempId);
+                if (record) {
+                    record.id = response.prescription_id;
+                    this.originalRecords.push({ ...record });
+                }
+            } catch {
+                failed.push(JSON.stringify(create));
+            }
+        }
+        this.pendingChanges = [];
+        this.redoStack = [];
+        this.failedChanges = failed;
+        this.statusMessage = failed.length ? '' : 'All changes saved.';
+        this.showPopup = false;
+        this.cdr.markForCheck();
+    }
+    private toApi(values: Partial<MedicationRecord>) {
+        const out: Record<string, string> = {};
+        if (values.doctor !== undefined) out['prescribing_doctor'] = values.doctor;
+        if (values.prescribedOn !== undefined) out['prescription_date'] = values.prescribedOn;
+        if (values.name !== undefined) out['prescription_name'] = values.name;
+        if (values.common_name !== undefined) out['common_name'] = values.common_name;
+        if (values.usage !== undefined) out['usage'] = values.usage;
+        if (values.frequency !== undefined) out['frequency'] = values.frequency;
+        if (values.dosage !== undefined) {
+            const [amount, ...unit] = values.dosage.split(' ');
+            out['dosage_amount'] = amount;
+            out['dosage_unit'] = unit.join(' ');
+        }
+        return out;
+    }
     protected isStale(date: string) {
         if (!date) return false;
         return (Date.now() - new Date(date).getTime()) / 86400000 >= 30;
     }
-    protected fillDate(e: Event){
+    protected fillDate(record: MedicationRecord, key: 'prescribedOn' | 'verifiedOn', e: Event){
         if (!this.showCRUD) return;
         const input = e.target as HTMLInputElement | HTMLTextAreaElement;
         const dateInput = input.closest('div')?.querySelector<HTMLInputElement>('small input');
@@ -506,6 +609,7 @@ export class MedicationRecordsComponent {
             return;
         }
         else{
+            record[key] = formatDate(new Date(), 'yyyy-MM-dd', this.locale);
             dateInput.value = formatDate(new Date(), 'mediumDate', this.locale);
         }
     }
@@ -536,11 +640,12 @@ export class MedicationRecordsComponent {
                     name: p.prescription_name,
                     common_name: p.common_name,
                     usage: p.usage,
-                    dosage: `${p.dosage_amount}${p.dosage_unit}`,
+                    dosage: `${p.dosage_amount} ${p.dosage_unit}`,
                     frequency: p.frequency,
                     verifier: p.last_verifier,
                     verifiedOn: p.verification_date
                 }));
+                this.originalRecords = this.medicationRecords.map(r => ({ ...r }));
                 this.statusMessage = this.medicationRecords.length
                     ? ''
                     : 'No prescriptions found for this patient.';

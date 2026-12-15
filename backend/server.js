@@ -194,7 +194,7 @@ async function requirePatientAccess(req, res, next) {
 }
 
 function requirePatientRole(req, res, next) {
-    if (req.session.user.role !== 'patient' || req.session.user.role !== 'caregiver') {
+    if (req.session.user.role !== 'patient' && req.session.user.role !== 'caregiver') {
         return res.status(403).json({
             message: 'EMS accounts can\'t modify prescriptions.'
         });
