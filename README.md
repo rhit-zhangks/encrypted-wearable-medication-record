@@ -1,7 +1,7 @@
 # Encrypted Wearable Medication Record
 This is a senior capstone project!
 
-- make sure you have node and npm installed, this project requires a node version of at least v22? It's recommended to get the most recent v26 LTS [from here](https://nodejs.org/en/download/archive/v26.13.0)
+- make sure you have node and npm installed, this project requires a node version of at least v22. It's recommended to get the most recent v26 LTS [from here](https://nodejs.org/en/download/archive/v26.13.0)
 
 ## running the frontend
 - `cd frontend` then `npm i` to install packages
@@ -9,16 +9,15 @@ This is a senior capstone project!
 
 ## setting up the backend
 - `cd backend` then `npm i` to install packages
-Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/), or [here](https://dev.mysql.com/downloads/mysql/8.0.html) for macs
+Install version `8.0.46`, file `mysql-installer-community-8.0.46.0.msi` at [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/), or [https://dev.mysql.com/downloads/mysql/8.0.html](https://dev.mysql.com/downloads/mysql/8.0.html) for macs
 - When running the installation, once you are prompted to choose a password, choose something that you'll remember(this will be the root user). Don't worry about creating an account.
 - Use defaults for everything
 - Once completed, launch the MySQL workbench
 - `database -> connect to database`. Use local instance for `stored connection`
 - enter password from before on next page
-- **one-time reset before migration script** run `DROP DATABASE medication_record;` as root to delete all records. Skip this for new installs and databases already up to date through migration 006.
-- copy `.env.example` to `.env` in `backend` or update your existing `.env`. Set both passwords and `SESSION_SECRET`.
-- open `db/MySQL_setup.sql` in MySQL Workbench as root, replace the two password placeholders in the query tab with the matching values from `.env`, and execute it. Note that MySQL requires passwords to be 8 characters long and have a number and special character.
-- run `node scripts/migrate.js` from `backend` to apply all pending migrations in order. For future updates, rerun this command without resetting the database.
+- copy `.env.example` to `.env` in `backend` or update your existing `.env`. Set both passwords and `SESSION_SECRET`. Note that MySQL requires passwords to be 8 characters long and have a number and special character.
+- open `db/MySQL_setup.sql` in MySQL Workbench as root, replace the two password placeholders in the query tab with the matching values that you put into `.env`, and execute it.
+- run `node scripts/migrate.js` in the command line terminal while in the `backend` directory (you should already be in here) to apply all pending migrations in order. For future updates, rerun this command to apply new migrations.
 - to add a demo user, patient, and prescriptions, execute `MySQL_insert_demo_data.sql`
 
 ## running the backend
