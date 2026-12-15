@@ -1,0 +1,21 @@
+-- Run once as a MySQL administrator
+-- Replace both placeholders in MySQL workbench before executing
+CREATE DATABASE IF NOT EXISTS medication_record;
+
+-- backend server user (DB_PASSWORD)
+CREATE USER IF NOT EXISTS 'medication_app'@'localhost'
+IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE
+ON medication_record.*
+TO 'medication_app'@'localhost';
+
+-- migration manager user (MIGRATION_DB_PASSWORD)
+CREATE USER IF NOT EXISTS 'medication_migrator'@'localhost'
+IDENTIFIED BY 'REPLACE_WITH_MIGRATION_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE,
+    CREATE, ALTER, INDEX, REFERENCES,
+    CREATE ROUTINE, ALTER ROUTINE, EXECUTE
+ON medication_record.*
+TO 'medication_migrator'@'localhost';
