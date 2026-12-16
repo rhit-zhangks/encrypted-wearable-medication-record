@@ -16,7 +16,7 @@ class DatabaseAdapter {
         throw new Error("createPrescription() not implemented");
     }
 
-    async updatePrescription(patientId, prescriptionId, changes) {
+    async updatePrescription(patientId, prescriptionId, changes, verifierUsername) {
         throw new Error("updatePrescription() not implemented");
     }
 

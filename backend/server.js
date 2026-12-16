@@ -6,6 +6,7 @@ const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
+const { verifyPassword } = require('./utils/passwordUtils');
 
 dotenv.config({
     path: path.join(__dirname, '.env')
@@ -103,7 +104,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
         const user = await db.getUserLogin(username);
 
         if (!user || user.username !== username ||
-            user.password !== password) {
+            !(await verifyPassword(user.password, password))) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid username or password"
@@ -379,7 +380,7 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', requirePatie
             return res.status(404).json({ message: 'User not found for this patient.' });
         }
 
-        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes);
+        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes, username);
         if (updatedId === null) {
             return res.status(404).json({ message: 'Prescription not found for this patient.' });
         }
