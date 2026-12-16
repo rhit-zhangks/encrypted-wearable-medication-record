@@ -193,10 +193,12 @@ test('Gets demo + update test prescriptions from getPrescriptions()', async () =
   });
 });
 
-test('Deletes the test prescription with deletePrescription()', () => {
-  return db.deletePrescription(1,prescriptionId).then(data => {
-    expect(data).toEqual(true);
-            
-  });
-});
+test('Deletes the test prescription with deletePrescription()', async () => {
+  const deleted = await db.deletePrescription(1, prescriptionId);
+  expect(deleted).toBe(true);
 
+  const prescriptions = await db.getPrescriptions(1);
+  expect(prescriptions).not.toContainEqual(
+    expect.objectContaining({ prescription_id: prescriptionId })
+  );
+});
