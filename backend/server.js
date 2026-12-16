@@ -14,6 +14,7 @@ dotenv.config({
 const MySQLDatabaseAdapter =
     require('./adapters/MySQLDatabaseAdapter');
 const app = express();
+app.set('trust proxy', 1);
 const PORT = 3000;
 const db = new MySQLDatabaseAdapter();
 
