@@ -136,3 +136,25 @@ test('Deletes the test prescription with deletePrescription()', async () => {
     expect.objectContaining({ prescription_id: prescriptionId })
   );
 });
+
+test('Updating only frequency records the verifier and preserves omitted fields', async () => {
+  const id = await db.createPrescription(1, testPrescription, "John Example");
+
+  try {
+    const updatedId = await db.updatePrescription(1, id, { frequency: "Weekly" }, "Jane Example");
+    expect(updatedId).toBe(id);
+
+    const prescriptions = await db.getPrescriptions(1);
+    expect(prescriptions.find(row => row.prescription_id === id)).toEqual({
+      ...testPrescription,
+      isPrescription: 1,
+      patient_id: 1,
+      prescription_id: id,
+      frequency: "Weekly",
+      last_verifier: "Jane Example",
+      verification_date: await currentDatabaseDate()
+    });
+  } finally {
+    await db.deletePrescription(1, id);
+  }
+});
