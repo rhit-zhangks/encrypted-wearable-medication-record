@@ -4,6 +4,7 @@ const path = require('path');
 const dotenv = require('dotenv');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
+const helmet = require('helmet');
 
 dotenv.config({
     path: path.join(__dirname, '.env')
@@ -14,6 +15,10 @@ const MySQLDatabaseAdapter =
 const app = express();
 const PORT = 3000;
 const db = new MySQLDatabaseAdapter();
+
+app.use(helmet({
+    strictTransportSecurity: false
+}));
 
 const sessionStore = new MySQLStore({
     host: process.env.DB_HOST,
