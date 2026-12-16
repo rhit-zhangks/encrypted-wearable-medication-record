@@ -90,14 +90,14 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
     async updatePrescription(patientId, prescriptionId, changes, verifierUsername) {
         const [resultSets] = await this.pool.execute(
-            'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 patientId,
                 prescriptionId,
                 changes.prescription_name ?? null,
                 Object.hasOwn(changes, 'common_name'),
                 changes.common_name ?? null,
-                changes.isPrescription,
+                changes.isPrescription ?? null,
                 changes.usage ?? null,
                 changes.prescribing_doctor ?? null,
                 changes.prescription_date ?? null,
