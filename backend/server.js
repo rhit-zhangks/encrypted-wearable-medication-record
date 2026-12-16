@@ -5,6 +5,7 @@ const dotenv = require('dotenv');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 
 dotenv.config({
     path: path.join(__dirname, '.env')
@@ -34,12 +35,23 @@ const sessionStore = new MySQLStore({
     expiration: 60 * 60 * 1000
 });
 
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 25, //high enough that we won't hit it when testing
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: 'Too many login attempts. Please try again later.'
+    }
+});
+
 app.use(cors({
     origin: 'http://localhost:4200',
     credentials: true
 }));
 app.use(session({
-    name: 'medication.sid',
+    name: 'connect.sid',
     secret: process.env.SESSION_SECRET,
     store: sessionStore,
     resave: false,
@@ -63,7 +75,7 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', loginLimiter, async (req, res) => {
     try {
         const { username, password, patientId } = req.body;
 
