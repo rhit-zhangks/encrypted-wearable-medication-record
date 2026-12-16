@@ -37,6 +37,14 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
         return resultSets[0];
     }
 
+    async getPrescriptionsByType(patientId, isPrescription) {
+        const [resultSets] = await this.pool.execute(
+            'CALL list_prescriptions_by_type(?, ?)',
+            [patientId, isPrescription]
+        );
+        return resultSets[0];
+    }
+
     async getUserLogin(username) {
         const [rows] = await this.pool.execute(
             `SELECT user_id, patient_id, username, password, role
