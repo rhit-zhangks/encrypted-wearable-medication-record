@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const dotenv = require('dotenv');
 const session = require('express-session');
+const { verifyPassword } = require('./utils/passwordUtils');
 
 dotenv.config({
     path: path.join(__dirname, '.env')
@@ -63,7 +64,7 @@ app.post('/api/login', async (req, res) => {
         const user = await db.getUserLogin(username);
 
         if (!user || user.username !== username ||
-            user.password !== password) {
+            !(await verifyPassword(user.password, password))) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid username or password"
