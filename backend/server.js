@@ -339,7 +339,7 @@ app.patch('/api/patients/:patientId/prescriptions/:prescriptionId', requirePatie
             return res.status(404).json({ message: 'User not found for this patient.' });
         }
 
-        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes);
+        const updatedId = await db.updatePrescription(Number(patientId), Number(prescriptionId), changes, username);
         if (updatedId === null) {
             return res.status(404).json({ message: 'Prescription not found for this patient.' });
         }
