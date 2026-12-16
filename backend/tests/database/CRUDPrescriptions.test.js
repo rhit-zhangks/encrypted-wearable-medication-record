@@ -192,7 +192,7 @@ test('Gets demo + update test prescriptions from getPrescriptions()', async () =
   });
 });
 
-test('Gets demo + test prescriptions from getPrescriptions()', () => {
+test('Deletes the test prescription with deletePrescription()', () => {
   return db.deletePrescription(1,prescriptionId).then(data => {
     expect(data).toEqual(true);
             
