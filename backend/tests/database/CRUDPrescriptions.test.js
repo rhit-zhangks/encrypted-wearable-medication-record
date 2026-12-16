@@ -52,8 +52,7 @@ test('Creates a new test prescription with createPrescription()', () => {
                 prescription_name: "Test Prescription A",
                 usage: "Used in tests CRUD operations",
                 verification_date: new Date("2026-12-02T05:00:00.000Z")}, "John Example").then(data => {
-                    presciptionID_TEST = data;
-    expect(data).toEqual(presciptionID_TEST);
+    expect(data).toBeGreaterThan(0);
   });
 });
 test('Gets demo + test prescriptions from getPrescriptions()', () => {
