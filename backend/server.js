@@ -46,8 +46,13 @@ const loginLimiter = rateLimit({
     }
 });
 
+const allowedOrigins = [
+    'http://localhost:4200',
+    // Add production origin here when ready
+];
+
 app.use(cors({
-    origin: 'http://localhost:4200',
+    origin: allowedOrigins,
     credentials: true
 }));
 app.use(session({

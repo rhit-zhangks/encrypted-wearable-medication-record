@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 })
 export class AuthService {
     private http = inject(HttpClient);
-    private apiUrl = 'http://localhost:3000/api';
+    private apiUrl = '/api';
     checkSession(): Observable<{ loggedIn: boolean; patientId: number }> {
         return this.http.get<{ loggedIn: boolean; patientId: number }>(
             `${this.apiUrl}/session`,

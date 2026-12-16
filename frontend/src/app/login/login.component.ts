@@ -68,7 +68,7 @@ export class LoginComponent {
             return;
         }
         this.http.post<{ success: boolean; message: string; patientId: number; role: string }>(
-            'http://localhost:3000/api/login',
+            '/api/login',
             {
                 username: user,
                 password: pass,
