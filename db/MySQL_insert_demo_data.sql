@@ -156,7 +156,7 @@ WHERE username IN (
     'jane_demo',
     'john2_demo',
     'ems_test',
-    'ems_test2',
+    'ems2_test',
     'caregiver_test'
 );
 
