@@ -58,6 +58,7 @@ test('Creates a new test prescription with createPrescription()', () => {
                 prescription_id: 5,
                 prescription_name: "Test Prescription A",
                 usage: "Used in tests CRUD operations"}, "John Example").then(data => {
+    prescriptionId = data;
     expect(data).toBeGreaterThan(0);
   });
 });
