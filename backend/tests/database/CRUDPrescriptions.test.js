@@ -1,6 +1,14 @@
 const db = require('../../jest.setup');
-presciptionID_TEST = 0;
-const testDate = new Date();
+
+async function currentDatabaseDate() {
+    const [[row]] = await db.pool.query(
+        'SELECT CURRENT_DATE() AS today'
+    );
+    return row.today;
+}
+
+let prescriptionId = 0;
+
 test('Gets demo prescriptions from getPrescriptions()', () => {
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
@@ -53,7 +61,9 @@ test('Creates a new test prescription with createPrescription()', () => {
     expect(data).toBeGreaterThan(0);
   });
 });
-test('Gets demo + test prescriptions from getPrescriptions()', () => {
+test('Gets demo + test prescriptions from getPrescriptions()', async () => {
+  const today = await currentDatabaseDate();
+
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
             {
@@ -95,10 +105,10 @@ test('Gets demo + test prescriptions from getPrescriptions()', () => {
                 patient_id: 1,
                 prescribing_doctor: "Dr. John Example",
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
-                prescription_id: presciptionID_TEST,
+                prescription_id: prescriptionId,
                 prescription_name: "Test Prescription A",
                 usage: "Used in tests CRUD operations",
-                verification_date: new Date(testDate.toISOString().split('T')[0] + "T05:00:00.000Z")
+                verification_date: today
             }
         ]);
   });
@@ -109,10 +119,10 @@ test('Updates the new test prescription with updatePrescription()', async () => 
     `UPDATE prescriptions
       SET verification_date = CURRENT_DATE() - INTERVAL 1 DAY
       WHERE patient_id = ? AND prescription_id = ?`,
-    [1, presciptionID_TEST]
+    [1, prescriptionId]
   );
 
-  return db.updatePrescription(1, presciptionID_TEST, {
+  return db.updatePrescription(1, prescriptionId, {
                 common_name: "Test B",
                 dosage_amount: "25.00",
                 dosage_unit: "mg",
@@ -121,16 +131,17 @@ test('Updates the new test prescription with updatePrescription()', async () => 
                 patient_id: 1,
                 prescribing_doctor: "Dr. Jane Example",
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
-                prescription_id: presciptionID_TEST,
+                prescription_id: prescriptionId,
                 prescription_name: "Test Prescription B",
                 usage: "Used in tests CRUD operations"},
               "Jane Example").then(data => {
-    expect(data).toEqual(presciptionID_TEST);
+    expect(data).toEqual(prescriptionId);
   });
 });
 
 
-test('Gets demo + update test prescriptions from getPrescriptions()', () => {
+test('Gets demo + update test prescriptions from getPrescriptions()', async () => {
+  const today = await currentDatabaseDate();
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
             {
@@ -172,17 +183,17 @@ test('Gets demo + update test prescriptions from getPrescriptions()', () => {
                 patient_id: 1,
                 prescribing_doctor: "Dr. Jane Example",
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
-                prescription_id: presciptionID_TEST,
+                prescription_id: prescriptionId,
                 prescription_name: "Test Prescription B",
                 usage: "Used in tests CRUD operations",
-                verification_date: new Date( testDate.toISOString().split('T')[0] + "T05:00:00.000Z")
+                verification_date: today
             }
         ]);
   });
 });
 
 test('Gets demo + test prescriptions from getPrescriptions()', () => {
-  return db.deletePrescription(1,presciptionID_TEST).then(data => {
+  return db.deletePrescription(1,prescriptionId).then(data => {
     expect(data).toEqual(true);
             
   });
