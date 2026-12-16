@@ -119,6 +119,13 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
 
         return resultSets[0][0].deleted_count > 0;
     }
+    async searchPrescriptions(patientId, query) {
+        const [rows] = await this.pool.execute(
+            'CALL search_prescriptions(?, ?)',
+            [patientId, query]
+        );
+        return rows[0];
+    }
 
     async close() {
         await this.pool.end();
