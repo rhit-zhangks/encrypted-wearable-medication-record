@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const dotenv = require('dotenv');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 
 dotenv.config({
     path: path.join(__dirname, '.env')
@@ -14,17 +15,33 @@ const app = express();
 const PORT = 3000;
 const db = new MySQLDatabaseAdapter();
 
+const sessionStore = new MySQLStore({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+
+    createDatabaseTable: false,
+
+    clearExpired: true,
+    checkExpirationInterval: 15 * 60 * 1000,
+    expiration: 60 * 60 * 1000
+});
+
 app.use(cors({
     origin: 'http://localhost:4200',
     credentials: true
 }));
 app.use(session({
+    name: 'medication.sid',
     secret: process.env.SESSION_SECRET,
+    store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true, //prevents JavaScript from reading our cookie
-        secure: false, // Localhost uses HTTP for now. It'll require much more to set up https connections.
+        secure: process.env.COOKIE_SECURE === 'true',
         sameSite: 'lax',
         maxAge: 60 * 60 * 1000 // 1 hour
     }
@@ -387,6 +404,15 @@ function isMissingOrBlank(value) {
     return value == null || (typeof value === 'string' && value.trim() === '');
 }
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+sessionStore.onReady()
+    .then(() => {
+        console.log('MySQL session store is ready.');
+
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error('Could not initialize MySQL session store:', error);
+        process.exit(1);
+    });
