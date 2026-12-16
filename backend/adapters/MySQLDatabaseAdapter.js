@@ -88,7 +88,7 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
         return resultSets[0][0].prescription_id;
     }
 
-    async updatePrescription(patientId, prescriptionId, changes) {
+    async updatePrescription(patientId, prescriptionId, changes, verifierUsername) {
         const [resultSets] = await this.pool.execute(
             'CALL update_prescription(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
@@ -103,7 +103,8 @@ class MySQLDatabaseAdapter extends DatabaseAdapter {
                 changes.prescription_date ?? null,
                 changes.dosage_amount ?? null,
                 changes.dosage_unit ?? null,
-                changes.frequency ?? null
+                changes.frequency ?? null,
+                verifierUsername
             ]
         );
 
