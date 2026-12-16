@@ -49,7 +49,7 @@ test('Creates a new test prescription with createPrescription()', () => {
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
                 prescription_id: 5,
                 prescription_name: "Test Prescription A",
-                usage: "Used in tests CRUD operations")}, "John Example").then(data => {
+                usage: "Used in tests CRUD operations"}, "John Example").then(data => {
     expect(data).toBeGreaterThan(0);
   });
 });
@@ -104,7 +104,14 @@ test('Gets demo + test prescriptions from getPrescriptions()', () => {
   });
 });
 
-test('Updates the new test prescription with updatePrescription()', () => {
+test('Updates the new test prescription with updatePrescription()', async () => {
+  await db.pool.execute(
+    `UPDATE prescriptions
+      SET verification_date = CURRENT_DATE() - INTERVAL 1 DAY
+      WHERE patient_id = ? AND prescription_id = ?`,
+    [1, presciptionID_TEST]
+  );
+
   return db.updatePrescription(1, presciptionID_TEST, {
                 common_name: "Test B",
                 dosage_amount: "25.00",
@@ -116,7 +123,7 @@ test('Updates the new test prescription with updatePrescription()', () => {
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
                 prescription_id: presciptionID_TEST,
                 prescription_name: "Test Prescription B",
-                usage: "Used in tests CRUD operations")},
+                usage: "Used in tests CRUD operations"},
               "Jane Example").then(data => {
     expect(data).toEqual(presciptionID_TEST);
   });
