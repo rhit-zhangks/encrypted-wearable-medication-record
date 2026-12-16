@@ -43,15 +43,13 @@ test('Creates a new test prescription with createPrescription()', () => {
                 dosage_amount: "50.00",
                 dosage_unit: "mg",
                 frequency: "Test schedule A",
-                last_verifier: "John Example",
                 isPrescription: true,
                 patient_id: 1,
                 prescribing_doctor: "Dr. John Example",
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
                 prescription_id: 5,
                 prescription_name: "Test Prescription A",
-                usage: "Used in tests CRUD operations",
-                verification_date: new Date("2026-12-02T05:00:00.000Z")}, "John Example").then(data => {
+                usage: "Used in tests CRUD operations")}, "John Example").then(data => {
     expect(data).toBeGreaterThan(0);
   });
 });
