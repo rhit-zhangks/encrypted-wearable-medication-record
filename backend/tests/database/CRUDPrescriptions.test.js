@@ -19,11 +19,11 @@ const demoPrescriptions = [
         last_verifier: "John Example",
         patient_id: 1,
         prescribing_doctor: "Dr. John Example",
-        prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+        prescription_date: new Date(2026, 11, 1),
         prescription_id: 1,
         prescription_name: "Demo Prescription A",
         usage: "Test data for the medication table",
-        verification_date: new Date("2026-12-02T05:00:00.000Z")
+        verification_date: new Date(2026, 11, 2)
     },
     {
         common_name: null,
@@ -34,11 +34,11 @@ const demoPrescriptions = [
         last_verifier: "John Example",
         patient_id: 1,
         prescribing_doctor: "Dr. John Example",
-        prescription_date: new Date("2026-12-02T05:00:00.000Z"),
+        prescription_date: new Date(2026, 11, 2),
         prescription_id: 2,
         prescription_name: "Demo Prescription B",
         usage: "Test data with no common name",
-        verification_date: new Date("2026-12-03T05:00:00.000Z")
+        verification_date: new Date(2026, 11, 3)
     }
 ];
 
@@ -49,7 +49,7 @@ const testPrescription = {
     frequency: "Test schedule A",
     isPrescription: true,
     prescribing_doctor: "Dr. John Example",
-    prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+    prescription_date: new Date(2026, 11, 1),
     prescription_name: "Test Prescription A",
     usage: "Used in tests CRUD operations"
 };
@@ -61,7 +61,7 @@ const updatedTestPrescription = {
     frequency: "Test schedule B",
     isPrescription: 0,
     prescribing_doctor: "Dr. Jane Example",
-    prescription_date: new Date("2026-12-01T05:00:00.000Z"),
+    prescription_date: new Date(2026, 11, 1),
     prescription_name: "Test Prescription B",
     usage: "Used in tests CRUD operations"
 };
