@@ -538,7 +538,7 @@ export class MedicationRecordsComponent {
     protected async confirmSave() {
         const patientId = this.patient?.patient_id;
         if (!patientId) return;
-        const base = `http://localhost:3000/api/patients/${patientId}/prescriptions`;
+        const base = `/api/patients/${patientId}/prescriptions`;
         const options = { withCredentials: true };
         const failed: string[] = [];
         for (const id of this.saveData.deletes) {
@@ -615,7 +615,7 @@ export class MedicationRecordsComponent {
     }
     loadPatient(patientId: number) {
         this.http.get<Patient>(
-            `http://localhost:3000/api/patients/${patientId}`, {
+            `/api/patients/${patientId}`, {
                 withCredentials: true
             }).subscribe({
             next: patient => {
@@ -629,7 +629,7 @@ export class MedicationRecordsComponent {
             }
         });
         this.http.get<Prescription[]>(
-            `http://localhost:3000/api/patients/${patientId}/prescriptions`, {
+            `/api/patients/${patientId}/prescriptions`, {
                 withCredentials: true
             }).subscribe({
             next: prescriptions => {

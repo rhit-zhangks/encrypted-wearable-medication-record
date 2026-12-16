@@ -3,6 +3,9 @@ const cors = require('cors');
 const path = require('path');
 const dotenv = require('dotenv');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const { verifyPassword } = require('./utils/passwordUtils');
 
 dotenv.config({
@@ -12,20 +15,57 @@ dotenv.config({
 const MySQLDatabaseAdapter =
     require('./adapters/MySQLDatabaseAdapter');
 const app = express();
+app.set('trust proxy', 1);
 const PORT = 3000;
 const db = new MySQLDatabaseAdapter();
 
+app.use(helmet({
+    strictTransportSecurity: false
+}));
+
+const sessionStore = new MySQLStore({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+
+    createDatabaseTable: false,
+
+    clearExpired: true,
+    checkExpirationInterval: 15 * 60 * 1000,
+    expiration: 60 * 60 * 1000
+});
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 25, //high enough that we won't hit it when testing
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: 'Too many login attempts. Please try again later.'
+    }
+});
+
+const allowedOrigins = [
+    'http://localhost:4200',
+    // Add production origin here when ready
+];
+
 app.use(cors({
-    origin: 'http://localhost:4200',
+    origin: allowedOrigins,
     credentials: true
 }));
 app.use(session({
+    name: 'connect.sid',
     secret: process.env.SESSION_SECRET,
+    store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true, //prevents JavaScript from reading our cookie
-        secure: false, // Localhost uses HTTP for now. It'll require much more to set up https connections.
+        secure: process.env.COOKIE_SECURE === 'true',
         sameSite: 'lax',
         maxAge: 60 * 60 * 1000 // 1 hour
     }
@@ -42,7 +82,7 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', loginLimiter, async (req, res) => {
     try {
         const { username, password, patientId } = req.body;
 
@@ -388,6 +428,15 @@ function isMissingOrBlank(value) {
     return value == null || (typeof value === 'string' && value.trim() === '');
 }
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+sessionStore.onReady()
+    .then(() => {
+        console.log('MySQL session store is ready.');
+
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error('Could not initialize MySQL session store:', error);
+        process.exit(1);
+    });
