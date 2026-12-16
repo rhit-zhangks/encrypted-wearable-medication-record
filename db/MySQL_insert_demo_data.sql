@@ -7,32 +7,37 @@ VALUES ('John Demo');
 
 SET @demo_patient_id = LAST_INSERT_ID();
 
+-- john_demo has password "demo-pass"
 INSERT INTO users (patient_id, username, password, role)
-VALUES (@demo_patient_id, 'john_demo', 'demo-pass', 'patient');
+VALUES (@demo_patient_id, 'john_demo', '$argon2id$v=19$m=65536,t=3,p=4$uhdvyUC5DJjSKKSQfZJtzA$XwuaVQOrL78yPSwKuTgOce0zuwdRnIsVCt53zVIlVJ8', 'patient');
 
 INSERT INTO patients (full_name)
 VALUES ('Jane Demo');
 
 SET @jane_patient_id = LAST_INSERT_ID();
 
+-- jane_demo has password "demo-pass"
 INSERT INTO users (patient_id, username, password, role)
-VALUES (@jane_patient_id, 'jane_demo', 'demo-pass', 'patient');
+VALUES (@jane_patient_id, 'jane_demo', '$argon2id$v=19$m=65536,t=3,p=4$bBdpC3UStYG/u+ZQINSLEA$f87DpYCDhKmPE8R6RJN59qtIbRcaOHAaQ4tIioHctsA', 'patient');
 
 INSERT INTO patients (full_name)
 VALUES ('John2 Demo');
 
 SET @john2_patient_id = LAST_INSERT_ID();
 
+-- john2_demo has password of "demo-pass"
 INSERT INTO users (patient_id, username, password, role)
-VALUES (@john2_patient_id, 'john2_demo', 'demo-pass', 'patient');
+VALUES (@john2_patient_id, 'john2_demo', '$argon2id$v=19$m=65536,t=3,p=4$D5gXjrA8DCKeE9UPD0JLiQ$0q6OgtWM5fAox29WoCE9jTxBKNa4uKS+GE9zHYnoRHE', 'patient');
 
+-- both ems users have password of "ems-pass"
 INSERT INTO users (patient_id, username, password, role)
 VALUES
-    (NULL, 'ems_test', 'ems-pass', 'ems'),
-    (NULL, 'ems_test2', 'ems-pass', 'ems');
+    (NULL, 'ems_test', '$argon2id$v=19$m=65536,t=3,p=4$bNF9PiOPquZZxdzDjqSHug$+ykrnTOLvheMACSfrcBC0EaUWyarLs9XwY1g9VJtRfQ', 'ems'),
+    (NULL, 'ems2_test', '$argon2id$v=19$m=65536,t=3,p=4$nKQZ4JUZd4ZSo3NSTiwvCg$PDvt+nCC1b7mcbWy/bR8z8XuaWfLkJ6dcXZtDIlGVJE', 'ems');
 
+-- caregiver_test has password of caregiver-pass
 INSERT INTO users (patient_id, username, password, role)
-VALUES (NULL, 'caregiver_test', 'caregiver-pass', 'caregiver');
+VALUES (NULL, 'caregiver_test', '$argon2id$v=19$m=65536,t=3,p=4$wCjRo6gEFi+3qPMOnZSVJA$MmwuTmgcpf8kRNBIyZCEE/Y8vNOM3Hd6fqm0bf+v0Lc', 'caregiver');
 
 SET @caregiver_user_id = LAST_INSERT_ID();
 
