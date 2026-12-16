@@ -113,14 +113,12 @@ test('Updates the new test prescription with updatePrescription()', () => {
                 dosage_unit: "mg",
                 frequency: "Test schedule B",
                 isPrescription: 0,
-                last_verifier: "Jane Example",
                 patient_id: 1,
                 prescribing_doctor: "Dr. Jane Example",
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
                 prescription_id: presciptionID_TEST,
                 prescription_name: "Test Prescription B",
-                usage: "Used in tests CRUD operations",
-                verification_date: new Date("2026-12-02T05:00:00.000Z")},
+                usage: "Used in tests CRUD operations")},
               "Jane Example").then(data => {
     expect(data).toEqual(presciptionID_TEST);
   });
