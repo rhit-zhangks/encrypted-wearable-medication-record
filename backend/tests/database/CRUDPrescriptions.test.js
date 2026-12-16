@@ -39,7 +39,7 @@ test('Gets demo prescriptions from getPrescriptions()', () => {
 });
 
 test('Creates a new test prescription with createPrescription()', () => {
- return db.createPrescription(1,{common_name: "Test A",
+  return db.createPrescription(1,{common_name: "Test A",
                 dosage_amount: "50.00",
                 dosage_unit: "mg",
                 frequency: "Test schedule A",
@@ -57,7 +57,6 @@ test('Creates a new test prescription with createPrescription()', () => {
   });
 });
 test('Gets demo + test prescriptions from getPrescriptions()', () => {
-   
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
             {
@@ -109,7 +108,7 @@ test('Gets demo + test prescriptions from getPrescriptions()', () => {
 });
 
 test('Updates the new test prescription with updatePrescription()', () => {
- return db.updatePrescription(1, presciptionID_TEST, {
+  return db.updatePrescription(1, presciptionID_TEST, {
                 common_name: "Test B",
                 dosage_amount: "25.00",
                 dosage_unit: "mg",
@@ -122,15 +121,14 @@ test('Updates the new test prescription with updatePrescription()', () => {
                 prescription_id: presciptionID_TEST,
                 prescription_name: "Test Prescription B",
                 usage: "Used in tests CRUD operations",
-                verification_date: new Date("2026-12-02T05:00:00.000Z")}).then(data => {
-                    presciptionID_TEST = data;
+                verification_date: new Date("2026-12-02T05:00:00.000Z")},
+              "Jane Example").then(data => {
     expect(data).toEqual(presciptionID_TEST);
   });
 });
 
 
 test('Gets demo + update test prescriptions from getPrescriptions()', () => {
-   
   return db.getPrescriptions(1).then(data => {
     expect(data).toEqual([
             {
@@ -168,7 +166,7 @@ test('Gets demo + update test prescriptions from getPrescriptions()', () => {
                 dosage_unit: "mg",
                 frequency: "Test schedule B",
                 isPrescription: 0,
-                last_verifier: "John Example",
+                last_verifier: "Jane Example",
                 patient_id: 1,
                 prescribing_doctor: "Dr. Jane Example",
                 prescription_date: new Date("2026-12-01T05:00:00.000Z"),
@@ -182,7 +180,6 @@ test('Gets demo + update test prescriptions from getPrescriptions()', () => {
 });
 
 test('Gets demo + test prescriptions from getPrescriptions()', () => {
-   
   return db.deletePrescription(1,presciptionID_TEST).then(data => {
     expect(data).toEqual(true);
             
